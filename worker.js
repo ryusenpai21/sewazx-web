@@ -28,7 +28,7 @@ export default {
     }
 
     if (path === '/api/booking' && M === 'POST') {
-      const b = { status: 'Menunggu', paymentProof: '' };
+      const b = { status: 'Menunggu', paymentProof: '', createdAt: Date.now() };
       FIELDS.forEach(f => b[f] = clean(body[f]));
       NUMS.forEach(f => b[f] = Number(body[f]) || 0);
       if (!/^https:\/\//.test(b.mapLink)) b.mapLink = '';
@@ -65,7 +65,7 @@ export default {
           return json({ updatedAt, fleet, siteSettings, promoTexts, busy });
         }
         const bookings = (await Promise.all((await keys(env)).map(k => env.SEWAZX_KV.get(k.name, 'json')))).filter(Boolean)
-          .sort((a, b) => String(b.txDate).localeCompare(String(a.txDate)));
+          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0) || String(b.txDate).localeCompare(String(a.txDate)));
         return json(data || bookings.length ? { ...data, bookings } : {});
       }
       if (M === 'PUT') {

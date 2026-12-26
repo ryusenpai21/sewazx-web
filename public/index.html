@@ -63,7 +63,7 @@
   <div id="public-view" class="min-h-screen flex flex-col">
 
     <!-- TOP LIVE TIME & WEATHER BAR -->
-    <div class="bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 text-xs">
+    <div class="hidden bg-white/90 dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 text-xs">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2 text-slate-600 dark:text-slate-300 font-medium">
           <i data-lucide="clock" class="w-3.5 h-3.5 text-brand-600 dark:text-brand-500"></i>
@@ -99,6 +99,7 @@
             <a href="#beranda" class="hover:text-brand-600 dark:hover:text-brand-500">Beranda</a>
             <a href="#armada" class="hover:text-brand-600 dark:hover:text-brand-500">Armada</a>
             <a href="#cara-sewa" class="hover:text-brand-600 dark:hover:text-brand-500">Cara Sewa</a>
+            <a href="#info-sewa" class="hover:text-brand-600 dark:hover:text-brand-500">Syarat & FAQ</a>
             <a href="#cek-booking" class="hover:text-brand-600 dark:hover:text-brand-500">Cek Booking</a>
           </nav>
 
@@ -108,11 +109,7 @@
               <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
               <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
             </button>
-            <button onclick="openLoginModal()"
-              class="px-3.5 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-brand-600 dark:hover:border-brand-500 text-slate-700 dark:text-slate-200 text-sm font-semibold flex items-center gap-2 shadow-sm">
-              <i data-lucide="shield-check" class="w-4 h-4 text-brand-600 dark:text-brand-500"></i>
-              <span>Admin</span>
-            </button>
+            <a href="#admin" aria-label="Admin" title="Admin" class="p-2 rounded-xl text-slate-400 hover:text-brand-600"><i data-lucide="lock" class="w-3.5 h-3.5"></i></a>
             <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300">
               <i data-lucide="menu" class="w-4 h-4"></i>
             </button>
@@ -124,6 +121,7 @@
         <a href="#beranda" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">Beranda</a>
         <a href="#armada" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">Armada</a>
         <a href="#cara-sewa" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">Cara Sewa</a>
+        <a href="#info-sewa" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">Syarat & FAQ</a>
         <a href="#cek-booking" onclick="toggleMobileMenu()" class="block px-3 py-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">Cek Booking</a>
       </div>
     </header>
@@ -161,7 +159,7 @@
                 <p class="text-xs text-slate-500 dark:text-slate-400">Harian / Bulanan</p>
               </div>
               <div>
-                <p class="text-2xl font-bold text-slate-900 dark:text-white">Bank BCA</p>
+                <p class="text-2xl font-bold text-slate-900 dark:text-white">BCA / COD</p>
                 <p class="text-xs text-slate-500 dark:text-slate-400">Aman & Resmi</p>
               </div>
             </div>
@@ -226,8 +224,8 @@
           </div>
           <div class="bg-[#f8fafc] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5">
             <div class="w-9 h-9 rounded-xl bg-brand-600 text-white font-bold text-sm flex items-center justify-center mb-3">3</div>
-            <h3 class="font-semibold text-slate-900 dark:text-white mb-1">Transfer Bank BCA</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Pembayaran sewa unit melalui Transfer Bank BCA resmi Sewa ZX Semarang.</p>
+            <h3 class="font-semibold text-slate-900 dark:text-white mb-1">Transfer BCA atau COD</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">Bayar lewat Transfer Bank BCA resmi Sewa ZX Semarang, atau COD saat ambil unit / unit tiba.</p>
           </div>
           <div class="bg-[#f8fafc] dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5">
             <div class="w-9 h-9 rounded-xl bg-brand-600 text-white font-bold text-sm flex items-center justify-center mb-3">4</div>
@@ -254,6 +252,7 @@
         </div>
       </div>
     </section>
+<section id="info-sewa" class="max-w-7xl mx-auto px-4 py-12 text-sm"><h2 class="text-2xl font-bold mb-5">Syarat, Deposit & FAQ</h2><div class="grid md:grid-cols-3 gap-4"><div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-5"><h3 class="font-bold mb-2">Syarat Sewa</h3><ul class="list-disc pl-4 space-y-1"><li>e-KTP / FC KK diserahkan saat serah terima</li><li>Memiliki SIM C aktif</li><li>Minimal sewa 1 hari (24 jam)</li></ul></div><!-- GANTI: tulis nominal dan aturan deposit --><div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-5"><h3 class="font-bold mb-2">Deposit</h3><p>Nominal dan ketentuan deposit dikonfirmasi Admin via WhatsApp sebelum Anda transfer.</p></div><div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-5"><h3 class="font-bold mb-2">FAQ</h3><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Jam ambil dan kembali?</summary><p class="mt-1">Ambil di garasi mulai 17.00 WIB. Unit sudah sampai di garasi pukul 16.30 WIB saat pengembalian.</p></details><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Bisa diantar?</summary><p class="mt-1">Bisa, ongkir dibayar terpisah sesuai jarak.</p></details><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Cara bayar?</summary><p class="mt-1">Transfer Bank BCA (lalu unggah bukti transfer) atau COD saat ambil unit / unit tiba.</p></details><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Kapan invoice tersedia?</summary><p class="mt-1">Setelah Admin memverifikasi status Lunas. Cek dengan kode booking.</p></details></div></div></section>
 
     <!-- FOOTER -->
     <footer class="mt-auto bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-10">
@@ -273,7 +272,7 @@
         </div>
         <div class="space-y-1.5 text-xs text-slate-500 dark:text-slate-400">
           <p class="font-semibold text-slate-900 dark:text-white text-sm mb-2">Pembayaran Resmi & Kontak</p>
-          <p>Transfer Bank BCA: <strong class="text-slate-700 dark:text-slate-200">123-456-7890</strong> a/n Sewa ZX Semarang</p>
+          <p>COD tersedia (bayar saat ambil unit / unit tiba). Transfer Bank BCA: <strong class="text-slate-700 dark:text-slate-200">123-456-7890</strong> a/n Sewa ZX Semarang</p>
           <p>WhatsApp: +62 812-2588-4400</p>
         </div>
       </div>
@@ -337,7 +336,7 @@
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-5 mb-6 border-b border-slate-200 dark:border-slate-800">
         <div>
           <h1 id="admin-page-title" class="text-2xl font-bold text-slate-900 dark:text-white">Ringkasan & Statistik</h1>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Kelola pemasukan bulanan, verifikasi BCA, detail pengiriman, dan unit armada.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Kelola pemasukan bulanan, verifikasi pembayaran, detail pengiriman, dan unit armada.</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button onclick="toggleAdminSidebar()" id="btn-toggle-sidebar" class="px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-brand-600 text-xs font-semibold flex items-center gap-1.5 shadow-sm">
@@ -369,7 +368,7 @@
           <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 shadow-sm">
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Menunggu Verifikasi</p>
             <p id="kpi-pending" class="text-2xl font-bold text-amber-600 dark:text-amber-400">0</p>
-            <p class="text-[11px] text-slate-400 mt-1">Cek mutasi BCA</p>
+            <p class="text-[11px] text-slate-400 mt-1">Cek mutasi BCA / COD</p>
           </div>
           <div class="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 shadow-sm">
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Unit Tersedia</p>
@@ -566,7 +565,7 @@
       <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
         <div>
           <h2 class="text-lg font-bold text-slate-900 dark:text-white">Formulir Booking Sewa Motor</h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Minimal sewa 1 hari (24 jam) • Bayar via Transfer BCA atau COD.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Minimal sewa 1 hari (24 jam) • Pembayaran via Transfer Bank BCA atau COD.</p>
         </div>
         <button onclick="closeBookingModal()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500">
           <i data-lucide="x" class="w-5 h-5"></i>
@@ -712,9 +711,8 @@
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <span class="text-xs font-bold text-blue-900 dark:text-blue-200 flex items-center gap-1.5">
               <i data-lucide="landmark" class="w-4 h-4 text-brand-600"></i>
-              Metode Pembayaran: Transfer Bank BCA
+              Rekening Transfer BCA
             </span>
-            <span class="px-2 py-0.5 rounded bg-brand-600 text-white text-[10px] font-bold">SATU-SATUNYA</span>
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 mt-2 p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-blue-100 dark:border-blue-500/20">
             <div>
@@ -916,7 +914,7 @@
           <input id="login-pass" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-brand-600 focus:outline-none" />
         </div>
         <button type="submit" class="w-full py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-semibold">Masuk Dashboard</button>
-        <p class="text-[11px] text-center text-slate-400">Akun Demo: <code class="text-slate-600 dark:text-slate-300">admin</code> / <code class="text-slate-600 dark:text-slate-300">admin123</code></p>
+        <p class="text-center text-xs"><a href="#" class="underline">Kembali ke website</a></p>
       </form>
     </div>
   </div>
@@ -978,6 +976,8 @@
       if (idx !== -1) {
         bookingsData[idx].paymentProof = uploadedPaymentProof;
         saveData();
+        szxApi('booking/' + activeInvoiceBookingCode, { method: 'PUT', body: JSON.stringify({ paymentProof: uploadedPaymentProof }) })
+          .catch(() => showToast('Bukti gagal terkirim, unggah ulang.', 'error'));
         if (!document.getElementById('admin-view').classList.contains('hidden')) {
           renderAdminBookings();
         }
@@ -1281,7 +1281,7 @@
       return total;
     }
 
-    function handleBookingSubmit(e) {
+    async function handleBookingSubmit(e) {
       e.preventDefault();
       const unitId = document.getElementById('book-unit').value;
       const unit = fleetData.find(u => u.id === unitId);
@@ -1303,20 +1303,25 @@
       const idNote = document.getElementById('book-identity-note').value.trim() || 'e-KTP / FC KK & SIM C AKTIF';
       const total = promoPrice(unit) * days;
       const txDate = new Date().toISOString().split('T')[0];
-      const code = `SZX-${startDate.replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;
+      let code = `SZX-${startDate.replace(/-/g, '')}-${Math.floor(1000 + Math.random() * 9000)}`;
 
       const selectedMethod = payMethod();
       activeInvoiceBookingCode = code;
       uploadedPaymentProof = '';
 
-      bookingsData.unshift({
+      const data = {
         code, txDate, name, wa, identityNote: idNote,
         unitId, unitName: unit.name, dailyRate: promoPrice(unit),
         startDate, endDate, days,
         handover, city, distanceKm, estDeliveryFee, address, mapLink,
         total, method: selectedMethod, status: 'Menunggu',
         paymentProof: ''
-      });
+      };
+      const btn = e.submitter; if (btn) btn.disabled = true;
+      try { const out = await szxApi('booking', { method: 'POST', body: JSON.stringify(data) }); code = data.code = out.code; activeInvoiceBookingCode = code; }
+      catch (err) { showToast(err.message || 'Booking gagal, periksa internet lalu coba lagi.', 'error'); return; }
+      finally { if (btn) btn.disabled = false; }
+      bookingsData.unshift(data);
       saveData();
 
       const inp = document.getElementById('book-payment-proof');
@@ -1352,8 +1357,8 @@
       const im = document.getElementById('invoice-modal');
       im.classList.remove('hidden'); im.classList.add('flex');
       lucide.createIcons();
-      showToast('Booking berhasil disimpan! Mengarahkan notifikasi ke WhatsApp Admin...');
-      window.open(waUrl, '_blank', 'noopener');
+      showToast('Booking berhasil disimpan! Tekan tombol WA untuk memberi tahu Admin.');
+      
     }
     function closeInvoiceModal() {
       const im = document.getElementById('invoice-modal');
@@ -1361,10 +1366,15 @@
     }
 
     // CEK STATUS BOOKING (Download PDF only if Lunas)
-    function handleCheckBooking(e) {
+    async function handleCheckBooking(e) {
       e.preventDefault();
       const code = document.getElementById('check-booking-input').value.trim().toUpperCase();
-      const b = bookingsData.find(x => x.code.toUpperCase() === code);
+      let b = bookingsData.find(x => x.code.toUpperCase() === code);
+      try {
+        const fresh = await szxApi('booking/' + encodeURIComponent(code));
+        if (b) Object.assign(b, fresh); else bookingsData.push(b = fresh);
+        localStorage.setItem(KEYS.BOOKINGS, JSON.stringify(bookingsData));
+      } catch {}
       const box = document.getElementById('check-booking-result');
       box.classList.remove('hidden');
       if (!b) {
@@ -1645,7 +1655,7 @@
       const active = document.getElementById(`tab-btn-${tab}`);
       active.classList.add('bg-brand-600', 'text-white');
       active.classList.remove('text-slate-600', 'dark:text-slate-300');
-      const titles = { overview: 'Ringkasan & Statistik', bookings: 'Daftar Booking & Pembayaran BCA', fleet: 'Kelola Armada & Gambar Landscape', performance: 'Unit Terlaris Bulanan & Riwayat Servis', schedule: 'Jadwal Unit 1 Bulanan & Kalender' };
+      const titles = { overview: 'Ringkasan & Statistik', bookings: 'Daftar Booking & Pembayaran', fleet: 'Kelola Armada & Gambar Landscape', performance: 'Unit Terlaris Bulanan & Riwayat Servis', schedule: 'Jadwal Unit 1 Bulanan & Kalender' };
       document.getElementById('admin-page-title').textContent = titles[tab];
       if (tab === 'overview') { renderRevenueChart(); renderWeeklyChart(); }
       if (tab === 'schedule' && typeof renderMonthlySchedule === 'function') { renderMonthlySchedule(); }
@@ -2364,6 +2374,7 @@
     const rawWa = (document.getElementById('set-admin-wa')?.value || '').replace(/[^0-9]/g, '');
     const adminWa = rawWa ? (rawWa.startsWith('0') ? '62' + rawWa.slice(1) : rawWa) : DEFAULT_SETTINGS.adminWa;
     const s = {
+      ...getSiteSettings(),
       garageAddress: (document.getElementById('set-garage-address')?.value || '').trim() || DEFAULT_SETTINGS.garageAddress,
       garageMapLink: (document.getElementById('set-garage-map')?.value || '').trim() || DEFAULT_SETTINGS.garageMapLink,
       adminWa
@@ -2796,13 +2807,14 @@
 
     let bank = document.querySelector('#booking-form [onclick*="copyText"]');
     while (bank.parentElement.id !== 'booking-form') bank = bank.parentElement;
-    bank.insertAdjacentHTML('beforebegin', `<div class="space-y-2 text-sm"><p class="text-xs font-semibold">Metode Pembayaran</p>${[['Transfer Bank BCA', 'Transfer Bank BCA'], ['COD', 'COD: bayar saat ambil di garasi atau saat unit tiba di rumah']].map(([v, l], i) => `<label class="flex gap-2"><input type="radio" name="payMethod" value="${v}" ${i ? '' : 'checked'}> ${l}</label>`).join('')}</div>`);
-    document.querySelectorAll('[name="payMethod"]').forEach(r => r.onchange = () => { bank.classList.toggle('hidden', payMethod() === 'COD'); calculateTotal(); });
+    bank.insertAdjacentHTML('beforebegin', `<div class="space-y-2 text-sm"><p class="text-xs font-semibold">Pilih Metode Pembayaran</p>${[['Transfer Bank BCA', 'Transfer Bank BCA'], ['COD', 'COD (bayar saat ambil unit / unit tiba)']].map(([v, t], i) => `<label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-700"><input type="radio" name="payMethod" value="${v}" ${i ? '' : 'checked'}> ${t}</label>`).join('')}</div>`);
+    const syncPay = () => bank.classList.toggle('hidden', payMethod() === 'COD');
+    document.querySelectorAll('[name="payMethod"]').forEach(r => r.onchange = () => { syncPay(); calculateTotal(); });
+    document.getElementById('booking-form').addEventListener('reset', () => setTimeout(syncPay));
     const baseOpen = window.openBookingModal;
     window.openBookingModal = id => {
       baseOpen(id);
       [...$('book-unit').options].forEach(o => { const u = fleetData.find(x => x.id === o.value); o.textContent = `${u.name} — ${formatRp(promoPrice(u))}/24 jam${u.promo ? ' (promo)' : ''}`; });
-      bank.classList.toggle('hidden', payMethod() === 'COD');
     };
     if (!localStorage.getItem('szx_price_2612')) {
       const harga = { U001: 600000, U003: 650000, U005: 400000 };
@@ -3126,6 +3138,7 @@
       deviceHint: navigator.userAgent.slice(0, 60),
       fleet: fleetData,
       bookings: bookingsData,
+      deletedCodes: [...(window.szxKnown || [])].filter(c => !bookingsData.some(b => b.code === c)),
       serviceLogs,
       siteSettings,
       promoTexts
@@ -3142,6 +3155,7 @@
     }
     if (Array.isArray(snap.bookings)) {
       bookingsData = snap.bookings;
+      window.szxKnown = new Set(snap.bookings.map(b => b.code));
       localStorage.setItem(KEYS.BOOKINGS, JSON.stringify(snap.bookings));
       changed = true;
     }
@@ -3337,5 +3351,121 @@
 })();
 </script>
 
+<script>
+async function szxApi(path, opt = {}) {
+  const r = await fetch('/api/' + path, { cache: 'no-store', ...opt });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Server bermasalah');
+  return d;
+}
+(() => {
+  const $ = id => document.getElementById(id), CFG = 'szx_cloud_cfg_v1';
+  const cfg = () => (typeof getCloudConfig === 'function' ? getCloudConfig() : {});
+  const user = $('login-user');
+  if (user) { user.required = false; user.parentElement.classList.add('hidden'); }
+  document.querySelector('[onsubmit^="saveAdminPassword"]')?.classList.add('hidden');
+  window.handleAdminLogin = async e => {
+    e.preventDefault();
+    const key = $('login-pass').value.trim();
+    try {
+      const data = await szxApi('state', { headers: { Authorization: 'Bearer ' + key } });
+      saveCloudConfig({ ...cfg(), apiKey: key, autoSync: true });
+      localStorage.setItem(KEYS.SESSION, 'true');
+      showAdminView(); closeLoginModal();
+      if (!data.fleet) await window.pushCloudSnapshot(false); else await window.pullCloudSnapshot(true);
+    } catch (err) { showToast(err.message, 'error'); }
+  };
+  const route = () => {
+    const m = $('login-modal');
+    if (location.hash === '#admin') {
+      if (localStorage.getItem(KEYS.SESSION) === 'true' && cfg().apiKey) { showAdminView(); window.pullCloudSnapshot?.(true); }
+      else { $('public-view').classList.add('hidden'); m.classList.remove('hidden'); m.classList.add('flex'); }
+    } else { closeLoginModal(); backToPublic(); }
+  };
+  window.closeLoginModal = () => { $('login-modal').classList.add('hidden'); $('login-modal').classList.remove('flex'); if (location.hash === '#admin' && $('admin-view').classList.contains('hidden')) location.hash = ''; };
+  const logout = window.logoutAdmin;
+  window.logoutAdmin = () => {
+    saveCloudConfig({ ...cfg(), apiKey: '' });
+    localStorage.removeItem(KEYS.BOOKINGS); bookingsData = []; window.szxKnown = new Set();
+    logout(); history.replaceState(null, '', location.pathname);
+  };
+  const back = window.backToPublic;
+  window.backToPublic = () => { back(); if (location.hash === '#admin') history.replaceState(null, '', location.pathname); };
+  window.openLoginModal = () => { location.hash = 'admin'; };
+  addEventListener('hashchange', () => { if (location.hash === '#admin' || !$('admin-view').classList.contains('hidden') || !$('public-view').offsetParent) route(); });
+  addEventListener('load', () => { if (location.hash === '#admin') route(); });
+  setInterval(() => { if (!document.hidden && !$('admin-view').classList.contains('hidden')) window.pullCloudSnapshot?.(true); }, 60000);
+})();
+</script>
+<style>
+#beranda.has-bg{background:linear-gradient(rgba(2,6,23,.65),rgba(2,6,23,.65)),var(--bg) center/cover no-repeat}
+@media (max-width:640px){#beranda.has-bg{background-image:linear-gradient(rgba(2,6,23,.65),rgba(2,6,23,.65)),var(--bg-hp,var(--bg))}}
+#beranda.has-bg h1,#beranda.has-bg h1 *,#beranda.has-bg p{color:#fff}
+</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script>
+addEventListener('load', () => {
+  const KEY = 'szx_settings_v1', $ = id => document.getElementById(id);
+  const SOSMED = [['wa','WhatsApp','fa-whatsapp'],['ig','Instagram','fa-instagram'],['tt','TikTok','fa-tiktok']];
+  const toUrl = (k, v) => {
+    v = (v || '').trim();
+    if (!v) return '';
+    if (/^https:\/\//i.test(v)) return v;
+    if (k === 'wa') { const n = v.replace(/\D/g, ''); return n ? 'https://wa.me/' + n.replace(/^0/, '62') : ''; }
+    const u = encodeURIComponent(v.replace(/^@/, ''));
+    return k === 'ig' ? 'https://instagram.com/' + u : 'https://www.tiktok.com/@' + u;
+  };
+  const footer = document.querySelector('footer');
+  footer.insertAdjacentHTML('beforeend', '<div class="flex justify-center gap-4 mt-8">' + SOSMED.map(([k,n,i]) =>
+    `<a id="sos-${k}" aria-label="${n}" title="${n}" target="_blank" rel="noopener" class="w-11 h-11 rounded-full border border-slate-300 dark:border-slate-700 flex items-center justify-center text-xl"><i class="fa-brands ${i}"></i></a>`).join('') + '</div>');
+  const logoBox = document.querySelector('header a[href="#beranda"] > div');
+  const logoAwal = logoBox.innerHTML;
+  const paint = () => {
+    const s = getSiteSettings(), hero = $('beranda');
+    logoBox.innerHTML = s.logo ? `<img src="${s.logo}" alt="Logo" class="w-full h-full object-cover rounded-xl">` : logoAwal;
+    if (!s.logo) lucide.createIcons();
+    hero.classList.toggle('has-bg', !!(s.bg || s.bgHp));
+    ['bg','bgHp'].forEach((k, i) => { const p = i ? '--bg-hp' : '--bg'; s[k] ? hero.style.setProperty(p, `url("${s[k]}")`) : hero.style.removeProperty(p); });
+    if (!s.bg && s.bgHp) hero.style.setProperty('--bg', `url("${s.bgHp}")`);
+    SOSMED.forEach(([k]) => {
+      const a = $('sos-' + k), url = toUrl(k, s[k] || (k === 'wa' ? s.adminWa : ''));
+      url ? a.href = url : a.removeAttribute('href');
+      a.style.opacity = url ? 1 : .4;
+      const f = $('set-sos-' + k); if (f) f.value = s[k] || '';
+    });
+  };
+  const simpan = (patch) => {
+    try { localStorage.setItem(KEY, JSON.stringify({ ...getSiteSettings(), ...patch })); }
+    catch { showToast('Penyimpanan penuh, pakai gambar yang lebih kecil.', 'error'); return; }
+    paint(); window.pushCloudSnapshot?.(false); showToast('Tampilan tersimpan');
+  };
+  const baca = (file, max, type) => new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = img.width * k; c.height = img.height * k;
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src); ok(c.toDataURL(type, .75));
+    };
+    img.onerror = no; img.src = URL.createObjectURL(file);
+  });
+  const btn = document.querySelector('button[onclick="saveSiteSettings()"]');
+  if (btn) {
+    const gambar = [['logo','Logo / foto pemilik',192,'image/png'],['bg','Background (laptop & HP)',1600,'image/jpeg'],['bgHp','Background khusus HP (opsional)',1000,'image/jpeg']];
+    btn.insertAdjacentHTML('afterend', '<div class="mt-4 space-y-3 text-xs"><p class="font-bold">Tampilan & Media Sosial</p>' +
+      gambar.map(([k,n]) => `<div><label class="block mb-1">${n}</label><input type="file" accept="image/*" id="up-${k}"> <button type="button" id="del-${k}" class="underline">Hapus</button></div>`).join('') +
+      SOSMED.map(([k,n]) => `<input id="set-sos-${k}" placeholder="${n}: ${k === 'wa' ? 'nomor atau link' : 'username atau link'}" class="w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent">`).join('') +
+      '<button type="button" id="save-sos" class="px-4 py-2 rounded-lg bg-brand-600 text-white font-semibold">Simpan Media Sosial</button></div>');
+    gambar.forEach(([k,,max,type]) => {
+      $('up-' + k).onchange = async e => { const f = e.target.files[0]; if (!f) return; try { simpan({ [k]: await baca(f, max, type) }); } catch { showToast('Gambar tidak bisa dibaca', 'error'); } e.target.value = ''; };
+      $('del-' + k).onclick = () => simpan({ [k]: '' });
+    });
+    $('save-sos').onclick = () => simpan(Object.fromEntries(SOSMED.map(([k]) => [k, $('set-sos-' + k).value.trim()])));
+  }
+  const lama = window.applySiteSettings;
+  window.applySiteSettings = () => { lama(); paint(); };
+  paint();
+});
+</script>
 </body>
 </html>

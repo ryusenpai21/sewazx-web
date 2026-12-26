@@ -854,7 +854,7 @@
             <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Status Awal</label>
             <select id="new-unit-status" class="w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-brand-600 focus:outline-none">
               <option value="Tersedia">Tersedia</option>
-              <option value="Disewa">Disewa</option>
+              <option value="Servis">Servis / Ditahan</option>
             </select>
           </div>
         </div>
@@ -1158,7 +1158,8 @@
       document.getElementById('hero-unit-count').textContent = `${fleetData.length} Unit`;
       const grid = document.getElementById('public-fleet-grid');
       grid.innerHTML = fleetData.map(unit => {
-        const avail = unit.status === 'Tersedia';
+        const st = liveStatus(unit);
+        const avail = unit.status !== 'Servis';
         const imgContent = unit.image
           ? `<img src="${unit.image}" alt="${unit.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" onerror="this.parentElement.innerHTML = placeholderHTML('Gambar tidak tersedia')" />`
           : placeholderHTML('Belum ada gambar');
@@ -1166,8 +1167,8 @@
           <div class="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden flex flex-col shadow-sm hover:shadow-md transition-all">
             <div class="relative aspect-[16/10] bg-slate-100 dark:bg-slate-900 overflow-hidden">
               ${imgContent}
-              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-semibold shadow-sm ${avail ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30' : 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30'}">
-                ${unit.status}
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-semibold shadow-sm ${st === 'Tersedia' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30' : 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30'}">
+                ${st}
               </span>
             </div>
             <div class="p-5 flex-1 flex flex-col">
@@ -1180,7 +1181,7 @@
                 </div>
                 <button onclick="openBookingModal('${unit.id}')" ${!avail ? 'disabled' : ''}
                   class="px-4 py-2 rounded-xl text-xs font-semibold ${avail ? 'bg-brand-600 hover:bg-brand-700 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-700 text-slate-400 cursor-not-allowed'}">
-                  ${avail ? 'Pilih & Sewa' : 'Sedang Disewa'}
+                  ${avail ? 'Pilih & Sewa' : 'Servis / Ditahan'}
                 </button>
               </div>
             </div>
@@ -1239,10 +1240,10 @@
     function openBookingModal(unitId = '') {
       const sel = document.getElementById('book-unit');
       sel.innerHTML = fleetData
-        .filter(u => u.status === 'Tersedia')
+        .filter(u => u.status !== 'Servis')
         .map(u => `<option value="${u.id}" ${u.id === unitId ? 'selected' : ''}>${u.name} — ${formatRp(u.price)}/24 jam</option>`)
         .join('');
-      const today = new Date().toISOString().split('T')[0];
+      const today = new Date(Date.now() + 7 * 36e5).toISOString().split('T')[0];
       document.getElementById('book-start-date').min = today;
       document.getElementById('book-start-date').value = today;
       syncEndDateMin();
@@ -1666,7 +1667,7 @@
         .filter(b => b.startDate.startsWith('2026-12') && b.status === 'Lunas')
         .reduce((s, b) => s + Number(b.total), 0);
       const pending = bookingsData.filter(b => b.status === 'Menunggu').length;
-      const avail = fleetData.filter(u => u.status === 'Tersedia').length;
+      const avail = fleetData.filter(u => liveStatus(u) === 'Tersedia').length;
 
       document.getElementById('kpi-revenue').textContent = formatRp(decRev);
       document.getElementById('kpi-bookings').textContent = bookingsData.length;
@@ -1928,6 +1929,7 @@
     }
 
     function syncUnitAvailabilityFromBooking(booking, status) {
+      return; // status kini dihitung otomatis dari jadwal
       if (!booking) return;
       const unit = fleetData.find(u =>
         (booking.unitId && u.id === booking.unitId) ||
@@ -2004,7 +2006,7 @@
                   <label class="text-slate-500 block mb-1">Status</label>
                   <select id="status-${unit.id}" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-300 dark:border-slate-600 focus:border-brand-600 focus:outline-none">
                     <option value="Tersedia" ${unit.status === 'Tersedia' ? 'selected' : ''}>Tersedia</option>
-                    <option value="Disewa" ${unit.status === 'Disewa' ? 'selected' : ''}>Disewa</option>
+                    <option value="Servis" ${unit.status === 'Servis' ? 'selected' : ''}>Servis / Ditahan</option>
                   </select>
                 </div>
               </div>
@@ -2577,12 +2579,12 @@
           ((b.unitId && b.unitId === u.id) || (b.unitName && b.unitName.trim().toLowerCase() === u.name.trim().toLowerCase())) &&
           dateStr >= b.startDate && dateStr <= (b.endDate || b.startDate)
         );
-        const isRentedTodayTrigger = isToday && u.status === 'Disewa';
+        const isRentedTodayTrigger = isToday && liveStatus(u) === 'Sedang Disewa';
         if (bookingOnDay || isRentedTodayTrigger) {
           dayBookedUnits.push({
             unit: u,
             label: u.name,
-            renter: bookingOnDay ? bookingOnDay.name : 'Status Manual: Disewa'
+            renter: bookingOnDay ? bookingOnDay.name : 'Sedang Disewa'
           });
         } else {
           dayFreeUnits.push(u);
@@ -2737,17 +2739,6 @@
           <div><label class="block text-slate-500 mb-1">Nomor WhatsApp Admin (Notifikasi Booking)</label><input id="set-admin-wa" type="tel" class="${inp}" placeholder="6281225884400"></div>
         </div>
         <button class="${btn}" onclick="saveSiteSettings()">Simpan Pengaturan</button>
-      </div>
-      <div class="${card}"><h2 class="font-bold">Edit & Ganti Password Admin</h2>
-        <form onsubmit="saveAdminPassword(event)" class="space-y-2 text-xs">
-          <div><label class="block text-slate-500 mb-1">Username Admin</label><input id="adm-new-user" type="text" required class="${inp}" value="${esc(getAdminAuth().username)}" placeholder="admin"></div>
-          <div><label class="block text-slate-500 mb-1">Password Lama</label><input id="adm-old-pass" type="password" required class="${inp}" placeholder="Masukkan password lama"></div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div><label class="block text-slate-500 mb-1">Password Baru</label><input id="adm-new-pass" type="password" required minlength="4" class="${inp}" placeholder="Minimal 4 karakter"></div>
-            <div><label class="block text-slate-500 mb-1">Konfirmasi Password Baru</label><input id="adm-confirm-pass" type="password" required minlength="4" class="${inp}" placeholder="Ulangi password baru"></div>
-          </div>
-          <button type="submit" class="${btn}">Simpan Password Baru</button>
-        </form>
       </div>
       <details class="${card}"><summary class="font-bold cursor-pointer">Edit Teks Halaman Utama</summary><div id="txt-list" class="space-y-2 max-h-96 overflow-y-auto"></div><button class="${btn}" onclick="saveTexts()">Simpan teks</button> <button class="${btn}" onclick="saveTexts(true)">Kembalikan teks asli</button></details>`);
     if ($('admin-tab-schedule')) {
@@ -3150,6 +3141,7 @@
     let changed = false;
     if (Array.isArray(snap.fleet) && snap.fleet.length) {
       fleetData = snap.fleet;
+      window.szxBusy = snap.busy || window.szxBusy;
       localStorage.setItem(KEYS.FLEET, JSON.stringify(snap.fleet));
       changed = true;
     }
@@ -3351,6 +3343,25 @@
 })();
 </script>
 
+<script>
+function liveStatus(unit) {
+  if (unit.status === 'Servis') return 'Servis';
+  const admin = typeof getCloudConfig === 'function' && getCloudConfig().apiKey;
+  const list = admin ? bookingsData.filter(b => b.status !== 'Dibatalkan').map(b => ({ u: b.unitId, s: b.startDate, e: b.endDate })) : (window.szxBusy || []);
+  const now = Date.now();
+  let prep = false;
+  for (const x of list) {
+    if (x.u !== unit.id) continue;
+    const from = Date.parse(x.s + 'T17:00:00+07:00');
+    const to = Date.parse((x.e > x.s ? x.e : new Date(Date.parse(x.s) + 864e5).toISOString().slice(0, 10)) + 'T16:30:00+07:00');
+    if (now >= from && now < to) return 'Sedang Disewa';
+    if (now >= to && now < to + 18e5) prep = true;
+  }
+  return prep ? 'Disiapkan' : 'Tersedia';
+}
+setInterval(() => renderPublicFleet(), 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) window.pullCloudSnapshot?.(true); });
+</script>
 <script>
 async function szxApi(path, opt = {}) {
   const r = await fetch('/api/' + path, { cache: 'no-store', ...opt });

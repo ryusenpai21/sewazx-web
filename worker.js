@@ -61,7 +61,8 @@ export default {
         const data = await env.SEWAZX_KV.get('state', 'json');
         if (!isAdmin) {
           const { updatedAt, fleet, siteSettings, promoTexts } = data || {};
-          return json({ updatedAt, fleet, siteSettings, promoTexts });
+          const busy = (await keys(env)).map(k => k.metadata).filter(m => m && !m.x).map(({ u, s, e }) => ({ u, s, e }));
+          return json({ updatedAt, fleet, siteSettings, promoTexts, busy });
         }
         const bookings = (await Promise.all((await keys(env)).map(k => env.SEWAZX_KV.get(k.name, 'json')))).filter(Boolean)
           .sort((a, b) => String(b.txDate).localeCompare(String(a.txDate)));

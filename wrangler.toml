@@ -9,3 +9,19 @@ binding = "ASSETS"
 [[kv_namespaces]]
 binding = "SEWAZX_KV"
 id = "2152f4a886244eb1be242d608f0d99e1"
+
+# ...
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = true
+persist = true
+
+[observability.traces]
+enabled = false
+head_sampling_rate = 1
+persist = true
+
+[observability.issue_detection]
+enabled = false
+# ...

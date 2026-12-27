@@ -10,6 +10,11 @@ binding = "ASSETS"
 binding = "SEWAZX_KV"
 id = "2152f4a886244eb1be242d608f0d99e1"
 
+[[d1_databases]]
+binding = "DB"
+database_name = "sewazx-db"
+database_id = "9f71f54b-6dfc-452f-981c-e4980a9cb4f9"
+
 # ...
 [observability.logs]
 enabled = true

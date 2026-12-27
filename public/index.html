@@ -270,7 +270,7 @@
         </div>
         <div class="space-y-1.5 text-xs text-slate-500 dark:text-slate-400">
           <p class="font-semibold text-slate-900 dark:text-white text-sm mb-2">Pembayaran Resmi & Kontak</p>
-          <p>COD tersedia dengan DP Rp 50.000. Transfer Bank BCA: <strong class="text-slate-700 dark:text-slate-200">123-456-7890</strong> a/n Sewa ZX Semarang</p>
+          <p>COD tersedia dengan DP Rp 50.000. Transfer Bank BCA: <strong class="text-slate-700 dark:text-slate-200"><span class="rek-no">123-456-7890</span></strong> a/n <span class="rek-an">Sewa ZX Semarang</span></p>
           <p>WhatsApp: +62 812-2588-4400</p>
         </div>
       </div>
@@ -714,10 +714,10 @@
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 mt-2 p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-blue-100 dark:border-blue-500/20">
             <div>
-              <p class="font-mono font-bold text-sm text-slate-900 dark:text-white">123-456-7890</p>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">a/n <strong>Sewa ZX Semarang</strong></p>
+              <p class="font-mono font-bold text-sm text-slate-900 dark:text-white"><span class="rek-no">123-456-7890</span></p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">a/n <strong><span class="rek-an">Sewa ZX Semarang</span></strong></p>
             </div>
-            <button type="button" onclick="copyText('1234567890', 'No. Rekening BCA disalin!')" class="px-3 py-1.5 rounded-lg bg-brand-50 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 text-xs font-semibold hover:bg-brand-100 flex items-center gap-1">
+            <button type="button" onclick="copyText(rek().no.replace(/\D/g, ''), 'No. Rekening BCA disalin!')" class="px-3 py-1.5 rounded-lg bg-brand-50 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 text-xs font-semibold hover:bg-brand-100 flex items-center gap-1">
               <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin No. Rekening
             </button>
           </div>
@@ -749,7 +749,7 @@
             <i data-lucide="check" class="w-6 h-6"></i>
           </div>
           <h3 class="text-xl font-bold text-slate-900 dark:text-white">Booking Tercatat!</h3>
-          <p class="text-xs text-slate-500 dark:text-slate-400">Silakan transfer ke <strong>BCA 123-456-7890</strong> a/n Sewa ZX Semarang.</p>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Silakan transfer ke <strong>BCA <span class="rek-no">123-456-7890</span></strong> a/n <span class="rek-an">Sewa ZX Semarang</span>.</p>
           <div class="mt-2.5 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
             <span id="inv-code" class="font-mono font-bold text-brand-600 dark:text-brand-400 text-xs">SZX-0000</span>
             <button onclick="copyText(document.getElementById('inv-code').innerText, 'Kode booking disalin!')" class="text-slate-400 hover:text-slate-700 dark:hover:text-white"><i data-lucide="copy" class="w-3.5 h-3.5"></i></button>
@@ -1343,9 +1343,9 @@
       document.getElementById('inv-total').textContent = formatRp(total);
       const invBox = document.getElementById('inv-total').parentElement;
       invBox.parentElement.firstElementChild.lastElementChild.textContent = selectedMethod === 'COD' ? 'Menunggu DP COD' : 'Menunggu Verifikasi BCA';
-      document.querySelector('#invoice-modal p').innerHTML = selectedMethod === 'COD' ? 'Bayar di tempat (COD) saat unit diambil atau tiba di rumah.' : 'Silakan transfer ke <strong>BCA 123-456-7890</strong> a/n Sewa ZX Semarang.';
+      document.querySelector('#invoice-modal p').innerHTML = selectedMethod === 'COD' ? 'Bayar di tempat (COD) saat unit diambil atau tiba di rumah.' : `Silakan transfer ke <strong>BCA ${rek().no}</strong> a/n ${rek().an}.`;
       invBox.firstElementChild.textContent = `Total Sewa (${selectedMethod})`;
-      document.querySelector('#invoice-modal p').innerHTML = `${selectedMethod === 'COD' ? 'Bayar DP' : 'Transfer'} <strong>tepat ${formatRp(data.payNow)}</strong> (termasuk kode unik) ke <strong>BCA 123-456-7890</strong>, lalu unggah bukti sebelum <strong>${new Date(data.expiresAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</strong>. Lewat 1 jam tanpa bukti, booking otomatis batal.${selectedMethod === 'COD' ? ' Sisa ' + formatRp(total - data.payNow) + ' dibayar saat unit diambil / tiba.' : ''}`;
+      document.querySelector('#invoice-modal p').innerHTML = `${selectedMethod === 'COD' ? 'Bayar DP' : 'Transfer'} <strong>tepat ${formatRp(data.payNow)}</strong> ${selectedMethod === 'COD' ? '' : '(termasuk kode unik) '}ke <strong>BCA ${rek().no}</strong> a/n <strong>${rek().an}</strong>, lalu unggah bukti sebelum <strong>${new Date(data.expiresAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</strong>. Lewat 1 jam tanpa bukti, booking otomatis batal.${selectedMethod === 'COD' ? ' Sisa ' + formatRp(total - data.payNow) + ' dibayar saat unit diambil / tiba.' : ''}`;
 
       closeBookingModal();
       document.getElementById('booking-form').reset();
@@ -1541,7 +1541,7 @@
       doc.setFontSize(8.8);
       const payLine = b.method === 'COD'
         ? 'Metode Pembayaran : COD (DP transfer, sisa di tempat)'
-        : 'Metode Pembayaran : Transfer Bank BCA (123-456-7890 a/n Sewa ZX Semarang)';
+        : `Metode Pembayaran : Transfer Bank BCA (${rek().no} a/n ${rek().an})`;
       doc.text(payLine, 16, y);
       y += 5.5;
       doc.text(`Lokasi Garasi     : ${sCfg.garageAddress}`, 16, y, { maxWidth: 178 });
@@ -1858,6 +1858,7 @@
                 ? `<button onclick="openProofLightbox('${b.paymentProof}')" class="mt-1 inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-semibold hover:bg-emerald-100">Lihat Bukti</button>`
                 : `<div class="mt-1 text-[10px] text-amber-600 dark:text-amber-400">Belum ada bukti</div>`}
               ${b.payNow ? `<div class="text-[10px] font-semibold">${b.method === 'COD' ? 'DP' : 'Transfer'}: ${formatRp(b.payNow)}</div>` : ''}
+              ${tandaWaktu(b)}
             </td>
             <td class="p-4 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${stCls}">${b.status}</span></td>
             <td class="p-4 text-right whitespace-nowrap space-x-1">
@@ -3355,11 +3356,11 @@
 function liveStatus(unit) {
   if (unit.status === 'Servis') return 'Servis';
   const admin = typeof getCloudConfig === 'function' && getCloudConfig().apiKey;
-  const list = admin ? bookingsData.filter(b => b.status !== 'Dibatalkan').map(b => ({ u: b.unitId, s: b.startDate, e: b.endDate })) : (window.szxBusy || []);
+  const list = admin ? bookingsData.filter(b => b.status !== 'Dibatalkan').map(b => ({ u: b.unitId, s: b.startDate, e: b.endDate, ...jenisBooking(b) })) : (window.szxBusy || []);
   const now = Date.now();
   let prep = false;
   for (const x of list) {
-    if (x.u !== unit.id) continue;
+    if (x.u !== unit.id || (x.k === 'hold' && x.h < now)) continue;
     const from = Date.parse(x.s + 'T17:00:00+07:00');
     const to = Date.parse((x.e > x.s ? x.e : new Date(Date.parse(x.s) + 864e5).toISOString().slice(0, 10)) + 'T16:30:00+07:00');
     // tombol admin: Sudah Kembali / Siap Sekarang
@@ -3368,8 +3369,8 @@ function liveStatus(unit) {
       if (unit.siap >= (back ? unit.kembali : from)) continue;
       if (back) { prep = true; continue; }
     }
-    if (now >= from && now < to) return 'Sedang Disewa';
-    if (now >= to && now < to + 18e5) prep = true;
+    if (now >= from && now < to) return x.k === 'hold' ? `Ditahan s.d. ${jam(x.h)}` : x.k === 'verif' ? 'Menunggu Verifikasi' : 'Sedang Disewa';
+    if (x.k !== 'hold' && x.k !== 'verif' && now >= to && now < to + 18e5) prep = true;
   }
   return prep ? 'Disiapkan' : 'Tersedia';
 }
@@ -3657,6 +3658,98 @@ addEventListener('load', () => {
   };
   setInterval(() => { if (!$('admin-tab-unit').classList.contains('hidden')) draw(); }, 60000);
   lucide.createIcons();
+});
+</script>
+<script>
+function rek() {
+  const s = getSiteSettings();
+  return { no: s.rekNo || '123-456-7890', an: s.rekAn || 'Sewa ZX Semarang' };
+}
+addEventListener('load', () => {
+  const $ = id => document.getElementById(id);
+  const inp = 'w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent';
+  const btnCls = 'px-4 py-2 rounded-lg bg-brand-600 text-white font-semibold';
+  const paint = () => {
+    document.querySelectorAll('.rek-no').forEach(e => e.textContent = rek().no);
+    document.querySelectorAll('.rek-an').forEach(e => e.textContent = rek().an);
+  };
+  // rekening diisi dari dashboard
+  const anchor = document.querySelector('button[onclick="saveSiteSettings()"]');
+  anchor?.insertAdjacentHTML('afterend', `<div class="mt-4 space-y-2 text-xs"><p class="font-bold">Rekening BCA</p><input id="rek-no" inputmode="numeric" placeholder="Nomor rekening" class="${inp}"><input id="rek-an" placeholder="Atas nama pemilik rekening" class="${inp}"><button type="button" id="rek-save" class="${btnCls}">Simpan Rekening</button></div>`);
+  const isiRek = () => { if ($('rek-no')) { $('rek-no').value = getSiteSettings().rekNo || ''; $('rek-an').value = getSiteSettings().rekAn || ''; } };
+  $('rek-save')?.addEventListener('click', () => {
+    const rekNo = $('rek-no').value.replace(/[^\d-]/g, ''), rekAn = $('rek-an').value.replace(/[<>"'`&]/g, '').trim();
+    if (rekNo.replace(/-/g, '').length < 8 || !rekAn) return showToast('Isi nomor dan nama pemilik rekening', 'error');
+    localStorage.setItem('szx_settings_v1', JSON.stringify({ ...getSiteSettings(), rekNo, rekAn }));
+    paint(); window.pushCloudSnapshot?.(false);
+  });
+  const lama = window.applySiteSettings;
+  window.applySiteSettings = () => { lama(); paint(); isiRek(); };
+  paint(); isiRek();
+  // link video kondisi unit (Google Drive)
+  const sel = $('bf');
+  if (!sel) return;
+  sel.parentElement.insertAdjacentHTML('beforeend', `<p class="font-bold">Video Kondisi Unit (link Google Drive)</p>` +
+    [['videoSerah', 'Saat diserahkan'], ['videoKembali', 'Saat dikembalikan']].map(([k, n]) =>
+      `<label class="block">${n}<input id="${k}" type="url" placeholder="https://drive.google.com/..." class="${inp}"></label><a id="buka-${k}" target="_blank" rel="noopener" class="underline">Buka video</a>`).join('') +
+    `<div><button type="button" id="video-save" class="${btnCls}">Simpan Link Video</button></div>`);
+  const cari = () => bookingsData.find(b => b.code === sel.value);
+  const isiVideo = () => ['videoSerah', 'videoKembali'].forEach(k => {
+    const v = cari()?.[k] || '', a = $('buka-' + k);
+    $(k).value = v; a.hidden = !v; v ? a.href = v : a.removeAttribute('href');
+  });
+  sel.addEventListener('change', isiVideo);
+  sel.addEventListener('focus', () => setTimeout(isiVideo));
+  $('video-save').onclick = () => {
+    const b = cari(), links = ['videoSerah', 'videoKembali'].map(k => $(k).value.trim());
+    if (!b) return showToast('Pilih booking dulu', 'error');
+    if (links.some(v => v && !/^https:\/\/(drive|photos)\.(google\.com|app\.goo\.gl)\/[^\s"'<>]+$/.test(v))) return showToast('Pakai link Google Drive / Google Photos', 'error');
+    [b.videoSerah, b.videoKembali] = links;
+    saveData(); window.pushCloudSnapshot?.(false); isiVideo();
+  };
+});
+</script>
+<script>
+const jam = t => new Date(t).toLocaleTimeString('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' });
+function jenisBooking(b) {
+  if (b.status === 'Lunas') return { k: 'sewa' };
+  if (b.hasProof || b.paymentProof || !b.createdAt) return { k: 'verif' };
+  return { k: 'hold', h: b.createdAt + 36e5 };
+}
+// penanda waktu di daftar booking admin
+function tandaWaktu(b) {
+  if (b.status !== 'Menunggu') return '';
+  const x = jenisBooking(b), label = (warna, teks) => `<div class="mt-1 inline-block px-2 py-0.5 rounded text-[10px] font-bold ${warna}">${teks}</div>`;
+  if (x.k === 'hold') return x.h > Date.now() ? label('bg-amber-100 text-amber-800', `Sisa ${Math.ceil((x.h - Date.now()) / 6e4)} menit unggah bukti`) : label('bg-slate-200 text-slate-700', 'Waktu unggah habis');
+  const t = b.proofAt || b.createdAt;
+  return t && Date.now() - t > 36e5 ? label('bg-red-600 text-white', 'Belum dicek lebih dari 1 jam') : label('bg-blue-100 text-blue-800', 'Perlu verifikasi');
+}
+addEventListener('load', () => {
+  const $ = id => document.getElementById(id);
+  const chip = (w, t, a) => `<span class="flex items-center gap-1"><span class="px-2 py-0.5 rounded font-bold ${w}">${t}</span>${a}</span>`;
+  $('admin-tab-bookings').insertAdjacentHTML('afterbegin', '<div class="flex flex-wrap gap-3 text-[11px]">'
+    + chip('bg-amber-100 text-amber-800', 'Kuning', 'menunggu pelanggan unggah bukti (maks. 1 jam)')
+    + chip('bg-blue-100 text-blue-800', 'Biru', 'bukti masuk, cek mutasi BCA')
+    + chip('bg-red-600 text-white', 'Merah', 'bukti belum dicek lebih dari 1 jam, segera verifikasi')
+    + chip('bg-slate-200 text-slate-700', 'Abu', 'waktu habis, jadwal sudah terbuka') + '</div>');
+  // tanggal terisi pada form booking
+  const sel = $('book-unit');
+  sel.insertAdjacentHTML('afterend', '<div id="tgl-terisi" class="mt-2 text-xs"></div>');
+  const tgl = d => new Date(d + 'T00:00:00Z').toLocaleDateString('id-ID', { day: 'numeric', month: 'short', timeZone: 'UTC' });
+  const isi = () => {
+    const now = Date.now();
+    const list = (window.szxBusy || []).filter(x => x.u === sel.value && !(x.k === 'hold' && x.h < now) && Date.parse(x.e + 'T16:30:00+07:00') > now)
+      .sort((a, b) => a.s.localeCompare(b.s));
+    $('tgl-terisi').innerHTML = !sel.value ? '' : list.length
+      ? '<p class="font-semibold">Tanggal sudah terisi:</p>' + list.map(x => `<p>• ${tgl(x.s)} 17.00 – ${tgl(x.e)} 16.30 (${x.k === 'hold' ? 'ditahan s.d. ' + jam(x.h) : x.k === 'verif' ? 'menunggu verifikasi' : 'disewa'})</p>`).join('')
+      : '<p>Belum ada jadwal terisi untuk unit ini.</p>';
+  };
+  sel.addEventListener('change', isi);
+  const buka = window.openBookingModal;
+  window.openBookingModal = (...a) => {
+    buka(...a); isi();
+    if (!getCloudConfig().apiKey) window.pullCloudSnapshot?.(true)?.then?.(() => isi());
+  };
 });
 </script>
 </body>

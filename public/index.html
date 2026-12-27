@@ -3506,7 +3506,7 @@ addEventListener('load', async () => {
     const b = bookingsData.find(x => x.code.toUpperCase() === code);
     if (!b || b.status !== 'Menunggu' || b.hasProof || b.paymentProof || box.querySelector('#late-proof')) return;
     box.insertAdjacentHTML('beforeend', `<label class="block mt-2 text-xs">Unggah bukti ${b.payNow ? 'transfer ' + formatRp(b.payNow) : ''}<input id="late-proof" type="file" accept="image/*" class="block mt-1"></label>`);
-    box.querySelector('#late-proof').onchange = e => { activeInvoiceBookingCode = b.code; handlePaymentProofUpload(e); };
+    box.querySelector('#late-proof').onchange = e => { activeInvoiceBookingCode = b.code; handlePaymentProofUpload(e.target); };
   }).observe(box, { childList: true });
   try {
     const { siteKey } = await szxApi('config');

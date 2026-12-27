@@ -46,7 +46,8 @@ async function upsert(env, list, keepOld = false) {
     await q(env, `INSERT INTO bookings (${COLS}) SELECT ${COLS.map(c => `json_extract(value, '$.${c}')`)} FROM json_each(?) WHERE true ON CONFLICT(code) ${conflict}`,
       JSON.stringify(out.slice(i, i + 300))).run();
 }
-const mark = (env, code, kind) => q(env, `UPDATE bookings SET data = json_set(data, '$.${CAP[kind]}', json('true'))${kind === 'proof' ? ', exp = 0' : ''} WHERE code = ?`, code).run();
+const mark = (env, code, kind) => q(env, `UPDATE bookings SET data = json_set(data, '$.${CAP[kind]}', json('true'))${kind === 'proof' ? ', exp = 0' : ''} WHERE code = ?`, code).run().then(() => kind === 'proof' &&
+  q(env, "UPDATE bookings SET data = json_set(data, '$.proofAt', ?) WHERE code = ?", Date.now(), code).run());
 let ready = false;
 async function setup(env) {
   if (ready) return;
@@ -109,7 +110,8 @@ export default {
       b.method = b.method === 'COD' ? 'COD' : 'Transfer Bank BCA';
       const base = b.method === 'COD' ? DP : b.total;
       const used = new Set((await rows(env, "SELECT pay FROM bookings WHERE status = 'Menunggu'")).map(r => r.pay));
-      do { b.payNow = base + 1 + Math.floor(Math.random() * 999); } while (used.has(b.payNow));
+      if (b.method === 'COD') b.payNow = DP; // DP COD bulat Rp 50.000
+      else do { b.payNow = base + 1 + Math.floor(Math.random() * 999); } while (used.has(b.payNow));
       b.code = `SZX-${b.startDate.replace(/-/g, '')}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
       delete b.paymentProof;
       const row = [b.code, b.unitId, b.startDate, end(b.startDate, b.endDate), b.status, waNum(b.wa), b.payNow, b.createdAt, expiry(b), JSON.stringify(b)];
@@ -155,7 +157,7 @@ export default {
         await mark(env, b.code, 'proof');
         return json({ ok: true });
       }
-      const { paymentProof, ...pub } = b;
+      const { paymentProof, videoSerah, videoKembali, ...pub } = b;
       return json({ ...pub, hasProof: !!(paymentProof || b.hasProof) });
     }
 
@@ -164,7 +166,7 @@ export default {
         const data = await env.SEWAZX_KV.get('state', 'json');
         if (!isAdmin) {
           const { updatedAt, fleet, siteSettings, promoTexts } = data || {};
-          const busy = await rows(env, "SELECT unit AS u, start AS s, ee AS e FROM bookings WHERE status <> 'Dibatalkan' AND (exp = 0 OR exp > ?)", Date.now());
+          const busy = await rows(env, "SELECT unit AS u, start AS s, ee AS e, exp AS h, CASE WHEN status = 'Lunas' THEN 'sewa' WHEN exp > 0 THEN 'hold' ELSE 'verif' END AS k FROM bookings WHERE status <> 'Dibatalkan' AND (exp = 0 OR exp > ?)", Date.now());
           return json({ updatedAt, fleet, siteSettings, promoTexts, busy });
         }
         const bookings = (await rows(env, 'SELECT data, exp FROM bookings ORDER BY created DESC'))

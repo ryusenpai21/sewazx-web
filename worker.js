@@ -10,25 +10,64 @@ const TTL = 90 * 86400;
 const CAP = { proof: 'hasProof', ktp: 'hasKtp', serah: 'hasSerah' };
 const expiry = b => b.status === 'Menunggu' && !b.paymentProof && !b.hasProof && b.createdAt ? b.createdAt + HOUR : 0;
 const live = m => m && !m.x && !(m.h && m.h < Date.now());
-const meta = b => ({ u: b.unitId, s: b.startDate, e: b.endDate, x: b.status === 'Dibatalkan', h: expiry(b), w: waNum(b.wa), p: b.status === 'Menunggu', n: b.payNow || 0 });
 const putFile = (env, code, kind, data) => env.SEWAZX_KV.put(`f:${code}:${kind}`, data, { expirationTtl: TTL });
-const save = async (env, b) => {
-  // foto disimpan terpisah dan terhapus otomatis setelah 90 hari
-  if (proofOk(b.paymentProof)) { await putFile(env, b.code, 'proof', b.paymentProof); b.hasProof = true; }
-  b.paymentProof = '';
-  await env.SEWAZX_KV.put('b:' + b.code, JSON.stringify(b), { metadata: meta(b) });
-};
-const read = async (env, code) => {
-  const b = await env.SEWAZX_KV.get('b:' + code, 'json');
-  if (b && expiry(b) && expiry(b) < Date.now()) b.status = 'Dibatalkan';
+const end = (s, e) => e > s ? e : new Date((Date.parse(s) || 0) + 864e5).toISOString().slice(0, 10);
+const q = (env, sql, ...args) => env.DB.prepare(sql).bind(...args);
+const rows = async (env, sql, ...args) => (await q(env, sql, ...args).all()).results;
+const view = r => {
+  const b = JSON.parse(r.data);
+  if (r.exp && r.exp < Date.now()) b.status = 'Dibatalkan';
   return b;
 };
-async function keys(env) {
-  let out = [], cursor;
-  do { const r = await env.SEWAZX_KV.list({ prefix: 'b:', cursor }); out = out.concat(r.keys); cursor = r.list_complete ? null : r.cursor; } while (cursor);
-  return out;
+const read = async (env, code) => {
+  const r = (await rows(env, 'SELECT data, exp FROM bookings WHERE code = ?', code))[0];
+  return r ? view(r) : null;
+};
+const COLS = ['code', 'unit', 'start', 'ee', 'status', 'wa', 'pay', 'created', 'exp', 'data'];
+// Simpan banyak booking sekaligus dalam satu perintah
+async function upsert(env, list, keepOld = false) {
+  const out = [];
+  for (const item of list) {
+    if (!item?.code) continue;
+    const b = { ...item };
+    if (proofOk(b.paymentProof)) { await putFile(env, b.code, 'proof', b.paymentProof); b.hasProof = true; }
+    delete b.paymentProof;
+    for (const k of Object.values(CAP)) if (!b[k]) delete b[k];
+    out.push({ code: b.code, unit: b.unitId || '', start: b.startDate || '', ee: end(b.startDate, b.endDate), status: b.status || 'Menunggu',
+      wa: waNum(b.wa || ''), pay: b.payNow || 0, created: b.createdAt || Date.parse(b.txDate) || 0, exp: expiry(b), data: JSON.stringify(b) });
+  }
+  // status Lunas/Dibatalkan tidak bisa mundur ke Menunggu oleh data lama
+  const stale = "excluded.status = 'Menunggu' AND bookings.status <> 'Menunggu'";
+  const conflict = keepOld ? 'DO NOTHING' : `DO UPDATE SET unit = excluded.unit, start = excluded.start, ee = excluded.ee, wa = excluded.wa, pay = excluded.pay,
+    status = CASE WHEN ${stale} THEN bookings.status ELSE excluded.status END,
+    exp = CASE WHEN (${stale}) OR json_extract(bookings.data, '$.hasProof') THEN 0 ELSE excluded.exp END,
+    data = CASE WHEN ${stale} THEN json_set(json_patch(bookings.data, excluded.data), '$.status', bookings.status) ELSE json_patch(bookings.data, excluded.data) END`;
+  for (let i = 0; i < out.length; i += 300)
+    await q(env, `INSERT INTO bookings (${COLS}) SELECT ${COLS.map(c => `json_extract(value, '$.${c}')`)} FROM json_each(?) WHERE true ON CONFLICT(code) ${conflict}`,
+      JSON.stringify(out.slice(i, i + 300))).run();
 }
-const end = (s, e) => e > s ? e : new Date(Date.parse(s) + 864e5).toISOString().slice(0, 10);
+const mark = (env, code, kind) => q(env, `UPDATE bookings SET data = json_set(data, '$.${CAP[kind]}', json('true'))${kind === 'proof' ? ', exp = 0' : ''} WHERE code = ?`, code).run();
+let ready = false;
+async function setup(env) {
+  if (ready) return;
+  await env.DB.batch([
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS bookings (code TEXT PRIMARY KEY, unit TEXT, start TEXT, ee TEXT, status TEXT, wa TEXT, pay INTEGER, created INTEGER, exp INTEGER, data TEXT)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS bk_unit ON bookings (unit, status)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY)')
+  ]);
+  // pindahkan booking lama dari KV, sekali saja (data KV dibiarkan sebagai cadangan)
+  if (!(await rows(env, "SELECT k FROM meta WHERE k = 'migrated'")).length) {
+    const old = []; let cursor;
+    do {
+      const r = await env.SEWAZX_KV.list({ prefix: 'b:', cursor });
+      for (const k of r.keys) { const b = await env.SEWAZX_KV.get(k.name, 'json'); if (b) old.push(b); }
+      cursor = r.list_complete ? null : r.cursor;
+    } while (cursor);
+    await upsert(env, old, true);
+    await q(env, "INSERT OR IGNORE INTO meta VALUES ('migrated')").run();
+  }
+  ready = true;
+}
 
 export default {
   async fetch(req, env) {
@@ -38,6 +77,8 @@ export default {
     const isAdmin = !!env.ADMIN_TOKEN && auth === `Bearer ${env.ADMIN_TOKEN}`;
     if (auth && !isAdmin) return json({ error: 'Kata sandi salah' }, 401);
     const M = req.method;
+    if (!env.DB) return json({ error: 'Database D1 belum terhubung (binding DB)' }, 500);
+    await setup(env);
     let body = {};
     if (M === 'POST' || M === 'PUT') {
       try { body = await req.json(); } catch { return json({ error: 'Data tidak valid' }, 400); }
@@ -65,18 +106,21 @@ export default {
       if (b.startDate < today || gap(today, b.startDate) > MAXDAY) return json({ error: 'Tanggal sewa maksimal 30 hari dari hari ini' }, 400);
       if (gap(b.startDate, b.endDate) > MAXDAY) return json({ error: 'Lama sewa maksimal 30 hari' }, 400);
       if (waNum(b.wa).length < 10) return json({ error: 'Nomor WhatsApp tidak valid' }, 400);
-      const all = await keys(env);
-      if (all.some(({ metadata: m }) => live(m) && m.p && m.w === waNum(b.wa)))
-        return json({ error: 'Nomor ini masih punya booking Menunggu' }, 429);
-      const clash = all.some(({ metadata: m }) => live(m) && m.u === b.unitId &&
-        b.startDate < end(m.s, m.e) && end(b.startDate, b.endDate) > m.s);
-      if (clash) return json({ error: 'Unit sudah dipesan di tanggal tersebut' }, 409);
-      b.code = `SZX-${b.startDate.replace(/-/g, '')}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
       b.method = b.method === 'COD' ? 'COD' : 'Transfer Bank BCA';
       const base = b.method === 'COD' ? DP : b.total;
-      const used = new Set(all.filter(k => live(k.metadata) && k.metadata.p).map(k => k.metadata.n));
+      const used = new Set((await rows(env, "SELECT pay FROM bookings WHERE status = 'Menunggu'")).map(r => r.pay));
       do { b.payNow = base + 1 + Math.floor(Math.random() * 999); } while (used.has(b.payNow));
-      await save(env, b);
+      b.code = `SZX-${b.startDate.replace(/-/g, '')}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+      delete b.paymentProof;
+      const row = [b.code, b.unitId, b.startDate, end(b.startDate, b.endDate), b.status, waNum(b.wa), b.payNow, b.createdAt, expiry(b), JSON.stringify(b)];
+      const active = "status <> 'Dibatalkan' AND (exp = 0 OR exp > ?)";
+      const res = await q(env, `INSERT INTO bookings (${COLS}) SELECT ${COLS.map(() => '?')}
+        WHERE NOT EXISTS (SELECT 1 FROM bookings WHERE ${active} AND ((unit = ? AND start < ? AND ee > ?) OR (status = 'Menunggu' AND wa = ?)))`,
+        ...row, Date.now(), b.unitId, row[3], b.startDate, row[5]).run();
+      if (!res.meta.changes) {
+        const sameWa = (await rows(env, `SELECT code FROM bookings WHERE ${active} AND status = 'Menunggu' AND wa = ?`, Date.now(), row[5])).length;
+        return sameWa ? json({ error: 'Nomor ini masih punya booking Menunggu' }, 429) : json({ error: 'Unit sudah dipesan di tanggal tersebut' }, 409);
+      }
       return json({ code: b.code, payNow: b.payNow, expiresAt: expiry(b) });
     }
 
@@ -88,8 +132,7 @@ export default {
         const b = await read(env, code);
         if (!b || !proofOk(body.data)) return json({ error: 'Berkas ditolak' }, 400);
         await putFile(env, code, kind, body.data);
-        b[CAP[kind]] = true;
-        await save(env, b);
+        await mark(env, code, kind);
         return json({ ok: true });
       }
       const data = await env.SEWAZX_KV.get(`f:${code}:${kind}`);
@@ -103,14 +146,13 @@ export default {
         const set = (await env.SEWAZX_KV.get('state', 'json'))?.siteSettings;
         if (!set?.ktpOn || b.status !== 'Lunas' || !proofOk(body.data)) return json({ error: 'Upload KTP tidak diterima' }, 400);
         await putFile(env, b.code, 'ktp', body.data);
-        b.hasKtp = true;
-        await save(env, b);
+        await mark(env, b.code, 'ktp');
         return json({ ok: true });
       }
       if (M === 'PUT') {
         if (!proofOk(body.paymentProof) || b.status !== 'Menunggu') return json({ error: 'Bukti ditolak: waktu bayar habis atau booking tidak aktif' }, 400);
-        b.paymentProof = body.paymentProof;
-        await save(env, b);
+        await putFile(env, b.code, 'proof', body.paymentProof);
+        await mark(env, b.code, 'proof');
         return json({ ok: true });
       }
       const { paymentProof, ...pub } = b;
@@ -122,26 +164,21 @@ export default {
         const data = await env.SEWAZX_KV.get('state', 'json');
         if (!isAdmin) {
           const { updatedAt, fleet, siteSettings, promoTexts } = data || {};
-          const busy = (await keys(env)).map(k => k.metadata).filter(live).map(({ u, s, e }) => ({ u, s, e }));
+          const busy = await rows(env, "SELECT unit AS u, start AS s, ee AS e FROM bookings WHERE status <> 'Dibatalkan' AND (exp = 0 OR exp > ?)", Date.now());
           return json({ updatedAt, fleet, siteSettings, promoTexts, busy });
         }
-        const bookings = (await Promise.all((await keys(env)).map(k => read(env, k.name.slice(2))))).filter(Boolean)
-          .map(b => ({ ...b, paymentProof: b.hasProof ? `file:${b.code}/proof` : b.paymentProof || '' }))
-          .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0) || String(b.txDate).localeCompare(String(a.txDate)));
+        const bookings = (await rows(env, 'SELECT data, exp FROM bookings ORDER BY created DESC'))
+          .map(view).map(b => ({ ...b, paymentProof: b.hasProof ? `file:${b.code}/proof` : '' }));
         return json(data || bookings.length ? { ...data, bookings } : {});
       }
       if (M === 'PUT') {
         if (!isAdmin) return json({ error: 'Tidak diizinkan' }, 401);
         const { bookings = [], deletedCodes = [], ...state } = body;
         await env.SEWAZX_KV.put('state', JSON.stringify(state));
-        for (const b of bookings) {
-          const old = await read(env, b.code);
-          const next = { ...old, ...b, paymentProof: proofOk(b.paymentProof) && !old?.hasProof ? b.paymentProof : old?.paymentProof || '' };
-          if (JSON.stringify(next) !== JSON.stringify(old)) await save(env, next);
-        }
-        for (const c of deletedCodes) {
-          await env.SEWAZX_KV.delete('b:' + c);
-          for (const k in CAP) await env.SEWAZX_KV.delete(`f:${c}:${k}`);
+        await upsert(env, bookings);
+        if (deletedCodes.length) {
+          await q(env, 'DELETE FROM bookings WHERE code IN (SELECT value FROM json_each(?))', JSON.stringify(deletedCodes)).run();
+          for (const c of deletedCodes) for (const k in CAP) await env.SEWAZX_KV.delete(`f:${c}:${k}`);
         }
         return json({ ok: true });
       }

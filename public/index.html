@@ -190,7 +190,7 @@
     </section>
 
     <!-- KATALOG ARMADA -->
-    <section id="armada" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+   <section id="armada" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
       <div class="mb-8">
         <p class="text-brand-600 dark:text-brand-500 font-semibold text-xs uppercase tracking-wider mb-1">Pilihan Armada</p>
         <h2 class="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Katalog Motor Kami</h2>
@@ -250,7 +250,7 @@
         </div>
       </div>
     </section>
-<section id="info-sewa" class="max-w-7xl mx-auto px-4 py-12 text-sm"><h2 class="text-2xl font-bold mb-5">Syarat, Deposit & FAQ</h2><div class="grid md:grid-cols-3 gap-4"><div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-5"><h3 class="font-bold mb-2">Syarat Sewa</h3><ul class="list-disc pl-4 space-y-1"><li>e-KTP / FC KK diserahkan saat serah terima</li><li>Memiliki SIM C aktif</li><li>Minimal sewa 1 hari (24 jam)</li></ul></div><!-- GANTI: tulis nominal dan aturan deposit --><div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-5"><h3 class="font-bold mb-2">Deposit</h3><p>Nominal dan ketentuan deposit dikonfirmasi Admin via WhatsApp sebelum Anda transfer.</p></div><div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-5"><h3 class="font-bold mb-2">FAQ</h3><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Jam ambil dan kembali?</summary><p class="mt-1">Ambil di garasi mulai 17.00 WIB. Unit sudah sampai di garasi pukul 16.30 WIB saat pengembalian.</p></details><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Bisa diantar?</summary><p class="mt-1">Bisa, ongkir dibayar terpisah sesuai jarak.</p></details><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Cara bayar?</summary><p class="mt-1">Transfer Bank BCA (lalu unggah bukti transfer) atau COD (DP Rp 50.000, sisa saat ambil). Unggah bukti maksimal 1 jam setelah booking.</p></details><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Kapan invoice tersedia?</summary><p class="mt-1">Setelah Admin memverifikasi status Lunas. Cek dengan kode booking.</p></details></div></div></section>
+<section id="info-sewa" class="max-w-7xl mx-auto px-4 py-12 text-sm"><h2 class="text-2xl font-bold mb-5">Syarat, Deposit & FAQ</h2><div class="grid md:grid-cols-3 gap-4"><div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-5"><h3 class="font-bold mb-2">Syarat Sewa</h3><ul class="list-disc pl-4 space-y-1"><li>e-KTP / FC KK diserahkan saat serah terima</li><li>Memiliki SIM C aktif</li><li>Minimal sewa 1 hari (24 jam)</li></ul></div><!-- GANTI: tulis nominal dan aturan deposit --><div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-5"><h3 class="font-bold mb-2">Deposit</h3><p>Nominal dan ketentuan deposit dikonfirmasi Admin via WhatsApp sebelum Anda transfer.</p></div><div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-5"><h3 class="font-bold mb-2">FAQ</h3><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Jam ambil dan kembali?</summary><p class="mt-1">Ambil di garasi mulai 17.00 WIB (bisa lebih awal jika unit sudah siap, konfirmasi via WhatsApp). Unit sudah sampai di garasi pukul 16.30 WIB saat pengembalian.</p></details><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Bisa diantar?</summary><p class="mt-1">Bisa, ongkir dibayar terpisah sesuai jarak.</p></details><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Cara bayar?</summary><p class="mt-1">Transfer Bank BCA (lalu unggah bukti transfer) atau COD (DP Rp 50.000, sisa saat ambil). Unggah bukti maksimal 1 jam setelah booking.</p></details><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Kapan invoice tersedia?</summary><p class="mt-1">Setelah Admin memverifikasi status Lunas. Cek dengan kode booking.</p></details></div></div></section>
 
     <!-- FOOTER -->
     <footer class="mt-auto bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-10">
@@ -3356,6 +3356,12 @@ function liveStatus(unit) {
     if (x.u !== unit.id) continue;
     const from = Date.parse(x.s + 'T17:00:00+07:00');
     const to = Date.parse((x.e > x.s ? x.e : new Date(Date.parse(x.s) + 864e5).toISOString().slice(0, 10)) + 'T16:30:00+07:00');
+    // tombol admin: Sudah Kembali / Siap Sekarang
+    const back = unit.kembali >= from && unit.kembali < to + 18e5;
+    if (now >= from && now < to + 18e5) {
+      if (unit.siap >= (back ? unit.kembali : from)) continue;
+      if (back) { prep = true; continue; }
+    }
     if (now >= from && now < to) return 'Sedang Disewa';
     if (now >= to && now < to + 18e5) prep = true;
   }
@@ -3605,6 +3611,46 @@ addEventListener('load', () => {
       catch (err) { showToast(err.message, 'error'); }
     };
   }).observe(box, { childList: true });
+});
+</script>
+<script>
+addEventListener('load', () => {
+  const $ = id => document.getElementById(id);
+  const tabs = { unit: ['Status Unit', 'bike'], berkas: ['KTP & Berkas', 'id-card'] };
+  const menu = $('tab-btn-schedule'), pane = $('admin-tab-schedule');
+  for (const [k, [nama, icon]] of Object.entries(tabs)) {
+    menu.parentElement.insertAdjacentHTML('beforeend', `<button onclick="switchAdminTab('${k}')" id="tab-btn-${k}" class="${menu.className}"><i data-lucide="${icon}" class="w-4 h-4"></i> ${nama}</button>`);
+    pane.parentElement.insertAdjacentHTML('beforeend', `<div id="admin-tab-${k}" class="hidden space-y-3 text-xs"></div>`);
+  }
+  // pindahkan KTP & berkas ke panelnya sendiri
+  let el = $('ktp-on')?.closest('label').previousElementSibling;
+  while (el) { const next = el.nextElementSibling; $('admin-tab-berkas').appendChild(el); el = next; }
+  const draw = () => {
+    $('admin-tab-unit').innerHTML = '<p>Status berjalan otomatis. Pakai tombol ini kalau unit kembali atau siap lebih awal.</p>' + fleetData.map((u, i) => {
+      const st = liveStatus(u);
+      return `<div class="flex flex-wrap items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-700"><span class="flex-1"><strong>${u.name}</strong><br>${st}</span>
+        ${st === 'Sedang Disewa' ? `<button data-i="${i}" data-f="kembali" class="px-3 py-2 rounded-lg bg-amber-500 text-white font-semibold">Sudah Kembali</button>` : ''}
+        ${st === 'Disiapkan' ? `<button data-i="${i}" data-f="siap" class="px-3 py-2 rounded-lg bg-emerald-600 text-white font-semibold">Siap Sekarang</button>` : ''}</div>`;
+    }).join('');
+  };
+  $('admin-tab-unit').onclick = e => {
+    const b = e.target.closest('[data-f]'); if (!b) return;
+    const u = fleetData[b.dataset.i];
+    if (!confirm(`${u.name}: ${b.textContent}?`)) return;
+    u[b.dataset.f] = Date.now();
+    saveData(); window.pushCloudSnapshot?.(true); draw(); renderPublicFleet();
+  };
+  const asli = window.switchAdminTab;
+  window.switchAdminTab = tab => {
+    Object.keys(tabs).forEach(k => { $('admin-tab-' + k).classList.add('hidden'); $('tab-btn-' + k).classList.remove('bg-brand-600', 'text-white'); });
+    if (!tabs[tab]) return asli(tab);
+    asli('schedule'); pane.classList.add('hidden'); menu.classList.remove('bg-brand-600', 'text-white');
+    $('admin-tab-' + tab).classList.remove('hidden'); $('tab-btn-' + tab).classList.add('bg-brand-600', 'text-white');
+    $('admin-page-title').textContent = tabs[tab][0];
+    if (tab === 'unit') draw(); else $('bf')?.dispatchEvent(new Event('focus'));
+  };
+  setInterval(() => { if (!$('admin-tab-unit').classList.contains('hidden')) draw(); }, 60000);
+  lucide.createIcons();
 });
 </script>
 </body>

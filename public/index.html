@@ -190,12 +190,12 @@
     </section>
 
     <!-- KATALOG ARMADA -->
-   <section id="armada" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+    <section id="armada" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
       <div class="mb-8">
         <p class="text-brand-600 dark:text-brand-500 font-semibold text-xs uppercase tracking-wider mb-1">Pilihan Armada</p>
         <h2 class="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Katalog Motor Kami</h2>
         <p class="mt-2 text-sm text-slate-500 dark:text-slate-400 max-w-sm leading-relaxed">
-          Harga sewa sudah termasuk 2 helm SNI, jas hujan, dan perawatan rutin bengkel resmi.
+          Harga sewa sudah termasuk 1 helm SNI dan perawatan rutin bengkel resmi.
         </p>
       </div>
       <div id="public-fleet-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
@@ -380,7 +380,7 @@
           <div class="xl:col-span-7 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 sm:p-6 shadow-sm">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
-                <h2 class="font-bold text-slate-900 dark:text-white">Grafik Pemasukan Bulanan (2026)</h2>
+                <h2 class="font-bold text-slate-900 dark:text-white">Grafik Pemasukan 6 Bulan Terakhir</h2>
                 <p class="text-xs text-slate-500 dark:text-slate-400">Pilih tipe grafik sesuai kebutuhan analisis Anda.</p>
               </div>
               <div class="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
@@ -1664,7 +1664,7 @@
 
     function refreshAdmin() {
       const decRev = bookingsData
-        .filter(b => b.startDate.startsWith('2026-12') && b.status === 'Lunas')
+        .filter(b => b.startDate.startsWith(new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 7)) && b.status === 'Lunas')
         .reduce((s, b) => s + Number(b.total), 0);
       const pending = bookingsData.filter(b => b.status === 'Menunggu').length;
       const avail = fleetData.filter(u => liveStatus(u) === 'Tersedia').length;
@@ -1700,8 +1700,10 @@
     function renderRevenueChart() {
       const ctx = document.getElementById('revenueChart').getContext('2d');
       const isDark = document.documentElement.classList.contains('dark');
-      const months = ['2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'];
-      const labels = ['Jul', 'Agt', 'Sep', 'Okt', 'Nov', 'Des'];
+      const kini = new Date(Date.now() + 7 * 36e5);
+      const bulan = [5, 4, 3, 2, 1, 0].map(n => new Date(Date.UTC(kini.getUTCFullYear(), kini.getUTCMonth() - n, 1)));
+      const months = bulan.map(d => d.toISOString().slice(0, 7));
+      const labels = bulan.map(d => d.toLocaleString('id-ID', { month: 'short', timeZone: 'UTC' }));
       const values = months.map(m =>
         bookingsData.filter(b => b.startDate.startsWith(m) && b.status === 'Lunas').reduce((s, b) => s + Number(b.total), 0)
       );
@@ -2225,6 +2227,8 @@
 
     // EXPORT REKAP DATA PDF (jsPDF)
     function exportRekapPDF() {
+      const thn = prompt('Laporan tahun berapa?', new Date().getFullYear());
+      if (!/^\d{4}$/.test(thn || '')) return;
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
       const nowStr = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
@@ -2256,7 +2260,7 @@
       const monthNamesId = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
       let y = 40;
       doc.setFontSize(9.5);
-      doc.text('REKAP BULANAN (JANUARI – DESEMBER 2026): PENDAPATAN LUNAS & TOTAL BIAYA SERVIS / MAINTENANCE', 14, y);
+      doc.text(`REKAP BULANAN (JANUARI – DESEMBER ${thn}): PENDAPATAN LUNAS & TOTAL BIAYA SERVIS / MAINTENANCE`, 14, y);
       y += 4;
       doc.setFillColor(241, 245, 249);
       doc.rect(14, y, 269, 7.5, 'F');
@@ -2272,7 +2276,7 @@
       doc.setTextColor(37, 99, 235);
       let yearMaintTotal = 0;
       monthNamesId.forEach((_, idx) => {
-        const mKey = `2026-${String(idx + 1).padStart(2, '0')}`;
+        const mKey = `${thn}-${String(idx + 1).padStart(2, '0')}`;
         const mRev = bookingsData.filter(b => b.status === 'Lunas' && String(b.startDate || '').startsWith(mKey)).reduce((s, b) => s + Number(b.total || 0), 0);
         const mMaint = serviceLogs.filter(item => String(item.date || '').startsWith(mKey)).reduce((s, item) => s + Number(item.cost || 0), 0);
         yearMaintTotal += mMaint;
@@ -2742,6 +2746,7 @@
         </div>
         <button class="${btn}" onclick="saveSiteSettings()">Simpan Pengaturan</button>
       </div>
+      </div>
       <details class="${card}"><summary class="font-bold cursor-pointer">Edit Teks Halaman Utama</summary><div id="txt-list" class="space-y-2 max-h-96 overflow-y-auto"></div><button class="${btn}" onclick="saveTexts()">Simpan teks</button> <button class="${btn}" onclick="saveTexts(true)">Kembalikan teks asli</button></details>`);
     if ($('admin-tab-schedule')) {
       $('admin-tab-schedule').innerHTML = `
@@ -3130,7 +3135,7 @@
       updatedAt: new Date().toISOString(),
       deviceHint: navigator.userAgent.slice(0, 60),
       fleet: fleetData,
-      bookings: bookingsData,
+      bookings: bookingsData.filter(b => window.szxSeen?.get(b.code) !== JSON.stringify(b)),
       deletedCodes: [...(window.szxKnown || [])].filter(c => !bookingsData.some(b => b.code === c)),
       serviceLogs,
       siteSettings,
@@ -3150,6 +3155,7 @@
     if (Array.isArray(snap.bookings)) {
       bookingsData = snap.bookings;
       window.szxKnown = new Set(snap.bookings.map(b => b.code));
+      window.szxSeen = new Map(snap.bookings.map(b => [b.code, JSON.stringify(b)]));
       localStorage.setItem(KEYS.BOOKINGS, JSON.stringify(snap.bookings));
       changed = true;
     }
@@ -3202,8 +3208,9 @@
       const res = await fetch(url, {
         method: 'PUT',
         headers: buildHeaders(cfg),
-        body: JSON.stringify(collectSnapshot())
+        body: JSON.stringify(window.szxKirim = collectSnapshot())
       });
+      if (res.ok) window.szxKirim.bookings.forEach(b => (window.szxSeen ||= new Map()).set(b.code, JSON.stringify(b)));
       if (!res.ok) throw new Error('HTTP ' + res.status);
       updateCloudStatusUI('synced');
       if (!silent && typeof showToast === 'function') showToast('Perubahan tersinkronisasi ke server publik/cloud!');

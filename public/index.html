@@ -2585,7 +2585,8 @@
           dayBookedUnits.push({
             unit: u,
             label: u.name,
-            renter: bookingOnDay ? bookingOnDay.name : 'Sedang Disewa'
+            renter: bookingOnDay ? bookingOnDay.name : 'Sedang Disewa',
+            b: bookingOnDay
           });
         } else {
           dayFreeUnits.push(u);
@@ -2650,7 +2651,7 @@
         ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'
         : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300';
       const bookedTxt = r.booked.length
-        ? r.booked.map(x => `<span class="inline-block mr-1 mb-1 px-1.5 py-0.5 rounded bg-brand-50 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 text-[10px] font-semibold">${esc(x.label)} (${esc(x.renter)})</span>`).join('')
+        ? r.booked.map(x => `<span class="inline-block mr-1 mb-1 px-1.5 py-0.5 rounded bg-brand-50 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 text-[10px] font-semibold ${x.b ? 'cursor-pointer underline' : ''}" ${x.b ? `onclick="waPenyewa('${x.b.code}')"` : ''}>${esc(x.label)} (${esc(x.renter)})</span>`).join('')
         : '<span class="text-slate-400 italic">Tidak ada unit jalan</span>';
       const freeTxt = r.free.length
         ? r.free.map(u => `<span class="inline-block mr-1 mb-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px]">${esc(u.name)}</span>`).join('')
@@ -3507,6 +3508,103 @@ addEventListener('load', async () => {
     };
     document.head.appendChild(sc);
   } catch {}
+});
+</script>
+<script>
+function waPenyewa(code) {
+  const b = bookingsData.find(x => x.code === code); if (!b) return;
+  const n = String(b.wa).replace(/\D/g, '').replace(/^0/, '62');
+  const t = `Halo ${b.name}, kami dari Sewa ZX Semarang. Mengenai sewa ${b.unitName}, tanggal ${b.startDate} s/d ${b.endDate} (kode ${b.code}).`;
+  window.open(`https://wa.me/${n}?text=${encodeURIComponent(t)}`, '_blank');
+}
+addEventListener('load', () => {
+  const $ = id => document.getElementById(id);
+  const token = () => getCloudConfig().apiKey;
+  const admin = (path, opt = {}) => szxApi(path, { ...opt, headers: { Authorization: 'Bearer ' + token() } });
+  const foto = file => new Promise((ok, no) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = img.width * k; c.height = img.height * k; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(img.src); ok(c.toDataURL('image/jpeg', .7));
+    };
+    img.onerror = no; img.src = URL.createObjectURL(file);
+  });
+  const ambil = async ref => (await admin('file/' + ref)).data;
+  const lihat = window.openProofLightbox;
+  window.openProofLightbox = async src => {
+    try { lihat(src.startsWith('file:') ? await ambil(src.slice(5)) : src); } catch (e) { showToast(e.message, 'error'); }
+  };
+  new MutationObserver(() => document.querySelectorAll('img[src^="file:"]').forEach(async i => {
+    const ref = i.getAttribute('src').slice(5); i.removeAttribute('src');
+    try { i.src = await ambil(ref); } catch { i.alt = 'Foto sudah terhapus'; }
+  })).observe(document.body, { childList: true, subtree: true });
+
+  const inp = 'w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent';
+  const tombol = 'px-3 py-2 rounded-lg bg-brand-600 text-white font-semibold';
+  const anchor = document.querySelector('button[onclick="saveSiteSettings()"]');
+  anchor?.insertAdjacentHTML('afterend', `<div class="mt-4 space-y-3 text-xs">
+    <p class="font-bold">Backup & Restore</p>
+    <button type="button" id="bk" class="${tombol}">Unduh Backup</button>
+    <label class="block">Restore dari file backup <input type="file" id="rs" accept=".json"></label>
+    <p class="font-bold">Berkas Penyewa (otomatis terhapus setelah 90 hari)</p>
+    <label class="flex gap-2"><input type="checkbox" id="ktp-on"> Minta upload KTP setelah Lunas</label>
+    <select id="bf" class="${inp}"></select>
+    ${[['proof','Bukti bayar'],['ktp','KTP'],['serah','Foto serah terima + surat perjanjian']].map(([k,n]) =>
+      `<div class="flex flex-wrap gap-2 items-center"><span class="w-full">${n}</span><button type="button" data-see="${k}" class="underline">Lihat</button><input type="file" accept="image/*" data-up="${k}"></div>`).join('')}
+    </div>`);
+  const isi = () => {
+    const sel = $('bf'); if (!sel) return;
+    const v = sel.value;
+    sel.innerHTML = bookingsData.map(b => `<option value="${b.code}">${b.name} - ${b.unitName} - ${b.startDate}</option>`).join('');
+    if (v) sel.value = v;
+    $('ktp-on').checked = !!getSiteSettings().ktpOn;
+  };
+  $('bf')?.addEventListener('focus', isi);
+  const lama = window.renderMonthlySchedule;
+  window.renderMonthlySchedule = () => { lama(); isi(); cari(); };
+  const tb = $('sched-tbody'), q = document.createElement('input');
+  const cari = () => tb && [...tb.rows].forEach(r => r.hidden = !r.textContent.toLowerCase().includes(q.value.toLowerCase()));
+  if (tb) { q.placeholder = 'Cari nama penyewa, motor, atau tanggal (2026-12-27)'; q.className = inp + ' mb-2 text-xs'; q.oninput = cari; tb.closest('table').before(q); }
+  isi();
+  document.querySelectorAll('[data-see]').forEach(x => x.onclick = () => window.openProofLightbox(`file:${$('bf').value}/${x.dataset.see}`));
+  document.querySelectorAll('[data-up]').forEach(x => x.onchange = async () => {
+    try { await admin(`file/${$('bf').value}/${x.dataset.up}`, { method: 'PUT', body: JSON.stringify({ data: await foto(x.files[0]) }) }); showToast('Foto tersimpan'); }
+    catch (e) { showToast(e.message, 'error'); }
+    x.value = '';
+  });
+  $('ktp-on')?.addEventListener('change', e => {
+    localStorage.setItem('szx_settings_v1', JSON.stringify({ ...getSiteSettings(), ktpOn: e.target.checked }));
+    window.pushCloudSnapshot?.(false);
+  });
+  $('bk')?.addEventListener('click', async () => {
+    try {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(await admin('state'))], { type: 'application/json' }));
+      a.download = `backup-sewazx-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+    } catch (e) { showToast(e.message, 'error'); }
+  });
+  $('rs')?.addEventListener('change', async e => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file || !confirm('Data di server akan ditimpa dengan isi backup. Lanjutkan?')) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (!Array.isArray(data.fleet)) throw new Error('File backup tidak valid');
+      await admin('state', { method: 'PUT', body: JSON.stringify(data) });
+      await window.pullCloudSnapshot(false); showToast('Data dipulihkan');
+    } catch (err) { showToast(err.message, 'error'); }
+  });
+  // KTP dari pelanggan lewat menu Cek Booking
+  const box = $('check-booking-result');
+  new MutationObserver(() => {
+    const b = bookingsData.find(x => x.code.toUpperCase() === $('check-booking-input').value.trim().toUpperCase());
+    if (!b || b.status !== 'Lunas' || b.hasKtp || !getSiteSettings().ktpOn || box.querySelector('#ktp-up')) return;
+    box.insertAdjacentHTML('beforeend', '<label class="block mt-2 text-xs">Unggah foto KTP. Dengan mengunggah, Anda setuju KTP dipakai untuk verifikasi sewa dan disimpan maksimal 90 hari.<input id="ktp-up" type="file" accept="image/*" class="block mt-1"></label>');
+    box.querySelector('#ktp-up').onchange = async e => {
+      try { await szxApi(`booking/${b.code}/ktp`, { method: 'PUT', body: JSON.stringify({ data: await foto(e.target.files[0]) }) }); b.hasKtp = true; showToast('KTP terkirim'); e.target.disabled = true; }
+      catch (err) { showToast(err.message, 'error'); }
+    };
+  }).observe(box, { childList: true });
 });
 </script>
 </body>

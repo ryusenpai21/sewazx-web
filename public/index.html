@@ -195,7 +195,7 @@
         <p class="text-brand-600 dark:text-brand-500 font-semibold text-xs uppercase tracking-wider mb-1">Pilihan Armada</p>
         <h2 class="text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Katalog Motor Kami</h2>
         <p class="mt-2 text-sm text-slate-500 dark:text-slate-400 max-w-sm leading-relaxed">
-          Harga sewa sudah termasuk 1 helm SNI dan perawatan rutin bengkel resmi.
+          Harga sewa sudah termasuk 2 helm SNI, jas hujan, dan perawatan rutin bengkel resmi.
         </p>
       </div>
       <div id="public-fleet-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
@@ -2497,7 +2497,7 @@
         doc.text(String(b.unitName || '').slice(0, 34), 110, y);
         doc.text(`${b.startDate} s/d ${b.endDate}`, 176, y);
         doc.text(`${b.days} Hr`, 222, y);
-        doc.text(String(b.method || 'BCA').slice(0, 12), 238, y);
+        doc.text(b.method === 'COD' ? 'COD' : 'Transfer BCA', 238, y);
         doc.text(formatRp(b.total), 281, y, { align: 'right' });
         y += 6.5;
       });
@@ -2745,7 +2745,6 @@
           <div><label class="block text-slate-500 mb-1">Nomor WhatsApp Admin (Notifikasi Booking)</label><input id="set-admin-wa" type="tel" class="${inp}" placeholder="6281225884400"></div>
         </div>
         <button class="${btn}" onclick="saveSiteSettings()">Simpan Pengaturan</button>
-      </div>
       </div>
       <details class="${card}"><summary class="font-bold cursor-pointer">Edit Teks Halaman Utama</summary><div id="txt-list" class="space-y-2 max-h-96 overflow-y-auto"></div><button class="${btn}" onclick="saveTexts()">Simpan teks</button> <button class="${btn}" onclick="saveTexts(true)">Kembalikan teks asli</button></details>`);
     if ($('admin-tab-schedule')) {

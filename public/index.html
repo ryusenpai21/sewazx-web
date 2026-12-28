@@ -2703,7 +2703,7 @@
   };
 
   window.addEventListener('DOMContentLoaded', () => {
-    const months = Array.from({ length: 13 }, (_, i) => `<option value="${ym(i)}">${monthName(ym(i))}</option>`).join('');
+    const months = Array.from({ length: 15 }, (_, i) => `<option value="${ym(i - 2)}" ${i === 2 ? 'selected' : ''}>${monthName(ym(i - 2))}</option>`).join('');
     $('admin-tab-overview').insertAdjacentHTML('beforeend', `
       <div class="${card}"><h2 class="font-bold">Naik / Turun Pemasukan</h2><select id="cmp-month" class="${inp}" onchange="renderCompare()">${months}</select><p id="cmp-result" class="font-bold"></p><div class="h-56"><canvas id="cmp-chart"></canvas></div></div>
       <div class="${card}"><h2 class="font-bold">Export Laporan Bulanan (CSV & PDF)</h2><select id="csv-month" class="${inp}">${months}</select><div class="flex flex-wrap gap-2"><button class="${btn}" onclick="exportMonthlyCSV()">Download CSV</button><button class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-semibold" onclick="exportMonthlyPDF()">Download PDF</button></div></div>

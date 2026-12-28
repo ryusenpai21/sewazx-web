@@ -975,6 +975,7 @@
         bookingsData[idx].paymentProof = uploadedPaymentProof;
         saveData();
         szxApi('booking/' + activeInvoiceBookingCode, { method: 'PUT', body: JSON.stringify({ paymentProof: uploadedPaymentProof }) })
+          .then(() => { bookingsData[idx].hasProof = true; showToast('Bukti transfer terkirim ke admin.'); })
           .catch(err => showToast(err.message || 'Bukti gagal terkirim, unggah ulang.', 'error'));
         if (!document.getElementById('admin-view').classList.contains('hidden')) {
           renderAdminBookings();
@@ -1012,7 +1013,6 @@
           document.getElementById('proof-preview-img').src = uploadedPaymentProof;
           document.getElementById('proof-preview-wrap').classList.remove('hidden');
           syncProofToActiveBooking();
-          showToast('Bukti transfer berhasil diunggah ke dashboard admin!');
         };
         img.src = ev.target.result;
       };
@@ -1322,6 +1322,7 @@
       catch (err) { showToast(err.message || 'Booking gagal, periksa internet lalu coba lagi.', 'error'); return; }
       finally { if (btn) btn.disabled = false; if (window.tsId !== undefined) turnstile.reset(window.tsId); }
       bookingsData.unshift(data);
+      simpanKode(data.code);
       saveData();
 
       const inp = document.getElementById('book-payment-proof');
@@ -1345,7 +1346,7 @@
       invBox.parentElement.firstElementChild.lastElementChild.textContent = selectedMethod === 'COD' ? 'Menunggu DP COD' : 'Menunggu Verifikasi BCA';
       document.querySelector('#invoice-modal p').innerHTML = selectedMethod === 'COD' ? 'Bayar di tempat (COD) saat unit diambil atau tiba di rumah.' : `Silakan transfer ke <strong>BCA ${rek().no}</strong> a/n ${rek().an}.`;
       invBox.firstElementChild.textContent = `Total Sewa (${selectedMethod})`;
-      document.querySelector('#invoice-modal p').innerHTML = `${selectedMethod === 'COD' ? 'Bayar DP' : 'Transfer'} <strong>tepat ${formatRp(data.payNow)}</strong> ${selectedMethod === 'COD' ? '' : '(termasuk kode unik) '}ke <strong>BCA ${rek().no}</strong> a/n <strong>${rek().an}</strong>, lalu unggah bukti sebelum <strong>${new Date(data.expiresAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</strong>. Lewat 1 jam tanpa bukti, booking otomatis batal.${selectedMethod === 'COD' ? ' Sisa ' + formatRp(total - data.payNow) + ' dibayar saat unit diambil / tiba.' : ''}`;
+      document.querySelector('#invoice-modal p').innerHTML = `${selectedMethod === 'COD' ? 'Bayar DP' : 'Transfer'} <strong>tepat ${formatRp(data.payNow)}</strong> ke <strong>BCA ${rek().no}</strong> a/n <strong>${rek().an}</strong>, lalu unggah bukti sebelum <strong>${new Date(data.expiresAt).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</strong>. Lewat 1 jam tanpa bukti, booking otomatis batal.${selectedMethod === 'COD' ? ' Sisa ' + formatRp(total - data.payNow) + ' dibayar saat unit diambil / tiba.' : ''}`;
 
       closeBookingModal();
       document.getElementById('booking-form').reset();
@@ -1663,6 +1664,7 @@
     }
 
     function refreshAdmin() {
+      batalkanKedaluwarsa();
       const decRev = bookingsData
         .filter(b => b.startDate.startsWith(new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 7)) && b.status === 'Lunas')
         .reduce((s, b) => s + Number(b.total), 0);
@@ -1747,11 +1749,8 @@
       const dayLabels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
       const totalUnits = Math.max(1, fleetData.length);
       const unitSets = Array.from({ length: 7 }, () => new Set());
-      const now = new Date();
-      const dayOfWeek = now.getDay(); // 0=Sun..6=Sat
-      const mondayOffset = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
-      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + mondayOffset);
-      monday.setHours(0, 0, 0, 0);
+      const wib = new Date(Date.now() + 7 * 36e5);
+      const monday = wib.getTime() - ((wib.getUTCDay() + 6) % 7) * 864e5;
 
       const getUnitKey = (b) => {
         if (b.unitId && fleetData.some(u => u.id === b.unitId)) return b.unitId;
@@ -1759,35 +1758,11 @@
         return found ? found.id : (b.unitId || b.unitName || '');
       };
 
-      const validBookings = bookingsData.filter(b => b.status !== 'Dibatalkan');
+      const validBookings = bookingsData.filter(b => b.status === 'Lunas');
       for (let i = 0; i < 7; i++) {
-        const cur = new Date(monday);
-        cur.setDate(monday.getDate() + i);
-        const curStr = cur.toISOString().split('T')[0];
+        const curStr = new Date(monday + i * 864e5).toISOString().slice(0, 10);
         validBookings.forEach(b => {
-          const s = b.startDate;
-          const e = b.endDate || b.startDate;
-          if (curStr >= s && curStr <= e) {
-            const key = getUnitKey(b);
-            if (key) unitSets[i].add(key);
-          }
-        });
-      }
-
-      // Also fall back to counting distinct units across all active bookings per weekday if current week is empty
-      const hasCurrentWeekData = unitSets.some(s => s.size > 0);
-      if (!hasCurrentWeekData) {
-        validBookings.forEach(b => {
-          const s = new Date(b.startDate + 'T00:00:00');
-          const days = Math.min(7, Number(b.days) || 1);
-          const key = getUnitKey(b);
-          if (!key) return;
-          for (let i = 0; i < days; i++) {
-            const d = new Date(s); d.setDate(s.getDate() + i);
-            const jsDay = d.getDay();
-            const idx = jsDay === 0 ? 6 : jsDay - 1;
-            unitSets[idx].add(key);
-          }
+          if (malamSewa(b, curStr)) { const key = getUnitKey(b); if (key) unitSets[i].add(key); }
         });
       }
 
@@ -1819,6 +1794,7 @@
 
     // ADMIN BOOKINGS TABLE (Clickable Customer Name)
     function renderAdminBookings() {
+      batalkanKedaluwarsa();
       const q = document.getElementById('admin-search').value.toLowerCase();
       const st = document.getElementById('admin-filter-status').value;
       const tbody = document.getElementById('admin-bookings-tbody');
@@ -2571,7 +2547,7 @@
     const [y, m] = monthKey.split('-').map(Number);
     const daysInMonth = new Date(y, m, 0).getDate();
     const todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Jakarta' });
-    const activeBookings = bookingsData.filter(b => b.status !== 'Dibatalkan');
+    const activeBookings = bookingsData.filter(b => b.status === 'Lunas' || b.status === 'Menunggu');
     const rows = [];
 
     for (let d = 1; d <= daysInMonth; d++) {
@@ -2579,23 +2555,17 @@
       const isToday = dateStr === todayStr;
       const dayBookedUnits = [];
       const dayFreeUnits = [];
+      const dayNotes = []; // tampil, tetapi tidak dihitung
 
       fleetData.forEach(u => {
-        const bookingOnDay = activeBookings.find(b =>
-          ((b.unitId && b.unitId === u.id) || (b.unitName && b.unitName.trim().toLowerCase() === u.name.trim().toLowerCase())) &&
-          dateStr >= b.startDate && dateStr <= (b.endDate || b.startDate)
-        );
-        const isRentedTodayTrigger = isToday && liveStatus(u) === 'Sedang Disewa';
-        if (bookingOnDay || isRentedTodayTrigger) {
-          dayBookedUnits.push({
-            unit: u,
-            label: u.name,
-            renter: bookingOnDay ? bookingOnDay.name : 'Sedang Disewa',
-            b: bookingOnDay
-          });
-        } else {
-          dayFreeUnits.push(u);
-        }
+        const milik = activeBookings.filter(b => (b.unitId && b.unitId === u.id) || (b.unitName && b.unitName.trim().toLowerCase() === u.name.trim().toLowerCase()));
+        const jalan = milik.find(b => b.status === 'Lunas' && malamSewa(b, dateStr));
+        if (jalan) dayBookedUnits.push({ unit: u, label: u.name, renter: jalan.name, b: jalan });
+        else dayFreeUnits.push(u);
+        milik.forEach(b => {
+          if (b.status === 'Menunggu' && malamSewa(b, dateStr)) dayNotes.push({ b, text: `${u.name} (${b.name}) - menunggu` });
+          if (b.status === 'Lunas' && b.endDate > b.startDate && b.endDate === dateStr) dayNotes.push({ b, text: `${u.name} (${b.name}) - kembali 16.30` });
+        });
       });
 
       const state = dayBookedUnits.length === 0
@@ -2604,7 +2574,7 @@
         ? 'Jalan semua'
         : 'Sebagian';
 
-      rows.push({ dateStr, day: d, isToday, state, booked: dayBookedUnits, free: dayFreeUnits });
+      rows.push({ dateStr, day: d, isToday, state, booked: dayBookedUnits, free: dayFreeUnits, notes: dayNotes });
     }
     return rows;
   }
@@ -2665,7 +2635,7 @@
         <tr class="${r.isToday ? 'bg-brand-50/40 dark:bg-brand-500/10' : 'hover:bg-slate-50 dark:hover:bg-slate-700/30'}">
           <td class="p-2.5 font-mono font-semibold whitespace-nowrap">${r.dateStr}${r.isToday ? ' <span class="text-[9px] px-1 rounded bg-brand-600 text-white">HARI INI</span>' : ''}</td>
           <td class="p-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${r.state} (${r.booked.length}/${fleetData.length})</span></td>
-          <td class="p-2.5">${bookedTxt}</td>
+          <td class="p-2.5">${bookedTxt}${r.notes.map(n => `<span onclick="waPenyewa('${n.b.code}')" class="block mt-1 px-1.5 py-0.5 rounded text-[10px] cursor-pointer ${n.b.status === 'Menunggu' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">${esc(n.text)}</span>`).join('')}</td>
           <td class="p-2.5">${freeTxt}</td>
         </tr>`;
     }).join('');
@@ -2703,7 +2673,7 @@
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.6);
     rows.forEach(r => {
-      const bStr = r.booked.length ? r.booked.map(x => `${x.label} (${x.renter})`).join(', ') : '-';
+      const bStr = [...r.booked.map(x => `${x.label} (${x.renter})`), ...r.notes.map(n => `[${n.text}]`)].join(', ') || '-';
       const fStr = r.free.length ? r.free.map(u => u.name).join(', ') : 'Jalan semua';
       const bLines = doc.splitTextToSize(bStr, 108);
       const fLines = doc.splitTextToSize(fStr, 100);
@@ -3378,6 +3348,10 @@ setInterval(() => renderPublicFleet(), 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) window.pullCloudSnapshot?.(true); });
 </script>
 <script>
+// satu sewa dihitung per malam pakai; hari pengembalian tidak dihitung
+function malamSewa(b, tgl) { return tgl === b.startDate || (tgl > b.startDate && tgl < b.endDate); }
+</script>
+<script>
 async function szxApi(path, opt = {}) {
   const r = await fetch('/api/' + path, { cache: 'no-store', ...opt });
   const d = await r.json().catch(() => ({}));
@@ -3750,6 +3724,57 @@ addEventListener('load', () => {
     buka(...a); isi();
     if (!getCloudConfig().apiKey) window.pullCloudSnapshot?.(true)?.then?.(() => isi());
   };
+});
+</script>
+<style>
+#invoice-modal{align-items:flex-start}
+#invoice-modal>div{margin:auto 0}
+</style>
+<script>
+// booking tanpa bukti lewat 1 jam langsung tampil Dibatalkan
+function batalkanKedaluwarsa() {
+  let ubah = false;
+  bookingsData.forEach(b => {
+    if (b.status === 'Menunggu' && !b.hasProof && !b.paymentProof && b.createdAt && Date.now() - b.createdAt > 36e5) {
+      b.status = 'Dibatalkan'; ubah = true;
+      window.szxSeen?.set(b.code, JSON.stringify(b));
+    }
+  });
+  if (ubah) localStorage.setItem(KEYS.BOOKINGS, JSON.stringify(bookingsData));
+  return ubah;
+}
+// salin kode otomatis, dan ingat di HP ini kalau clipboard tertimpa nomor rekening
+function simpanKode(code) {
+  localStorage.setItem('szx_kode_terakhir', code);
+  navigator.clipboard?.writeText(code)
+    .then(() => showToast('Kode booking ' + code + ' sudah disalin'))
+    .catch(() => showToast('Salin kode booking Anda: ' + code));
+}
+addEventListener('load', () => {
+  const $ = id => document.getElementById(id);
+  const input = $('check-booking-input');
+  const isiKode = () => { const k = localStorage.getItem('szx_kode_terakhir'); if (k && !input.value) input.value = k; };
+  isiKode(); input.addEventListener('focus', isiKode);
+  document.addEventListener('click', () => setTimeout(isiKode));
+  setInterval(() => { if (!$('admin-view').classList.contains('hidden') && batalkanKedaluwarsa()) refreshAdmin(); }, 30000);
+  // penjelasan di bawah judul sesuai panel
+  const teks = {
+    overview: 'Pemasukan bulan ini, jumlah booking, grafik pemasukan 6 bulan, dan unit tersewa per hari.',
+    bookings: 'Cari booking, lihat bukti, verifikasi Lunas, batalkan, hapus, dan unduh invoice.',
+    fleet: 'Tambah dan ubah unit, harga, gambar, serta pengaturan tampilan website.',
+    performance: 'Unit paling laris, riwayat servis, dan biaya perawatan.',
+    schedule: 'Kalender unit jalan per malam, pencarian penyewa, chat WhatsApp, dan PDF jadwal.',
+    unit: 'Status unit saat ini, tombol Sudah Kembali dan Siap Sekarang.',
+    berkas: 'Wajib KTP, bukti bayar, KTP, foto serah terima, dan link video kondisi unit.'
+  };
+  const judul = [...document.querySelectorAll('#admin-view p')].find(p => p.textContent.startsWith('Kelola pemasukan bulanan'));
+  const asli = window.switchAdminTab;
+  window.switchAdminTab = tab => {
+    asli(tab);
+    const key = teks[tab] ? tab : Object.keys(teks).find(k => tab.includes(k.slice(0, 4)));
+    if (judul && key) judul.textContent = teks[key];
+  };
+  if (judul) judul.textContent = teks.overview;
 });
 </script>
 </body>

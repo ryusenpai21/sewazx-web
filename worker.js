@@ -16,7 +16,8 @@ const q = (env, sql, ...args) => env.DB.prepare(sql).bind(...args);
 const rows = async (env, sql, ...args) => (await q(env, sql, ...args).all()).results;
 const view = r => {
   const b = JSON.parse(r.data);
-  if (r.exp && r.exp < Date.now()) b.status = 'Dibatalkan';
+  const batas = expiry(b);
+  if ((r.exp && r.exp < Date.now()) || (batas && batas < Date.now())) b.status = 'Dibatalkan';
   return b;
 };
 const read = async (env, code) => {
@@ -67,6 +68,9 @@ async function setup(env) {
     await upsert(env, old, true);
     await q(env, "INSERT OR IGNORE INTO meta VALUES ('migrated')").run();
   }
+  // perbaiki booking lama yang batas waktunya kosong
+  await q(env, `UPDATE bookings SET exp = json_extract(data, '$.createdAt') + 3600000 WHERE status = 'Menunggu' AND exp = 0
+    AND json_extract(data, '$.createdAt') > 0 AND coalesce(json_extract(data, '$.hasProof'), 0) = 0`).run();
   ready = true;
 }
 
@@ -109,9 +113,7 @@ export default {
       if (waNum(b.wa).length < 10) return json({ error: 'Nomor WhatsApp tidak valid' }, 400);
       b.method = b.method === 'COD' ? 'COD' : 'Transfer Bank BCA';
       const base = b.method === 'COD' ? DP : b.total;
-      const used = new Set((await rows(env, "SELECT pay FROM bookings WHERE status = 'Menunggu'")).map(r => r.pay));
-      if (b.method === 'COD') b.payNow = DP; // DP COD bulat Rp 50.000
-      else do { b.payNow = base + 1 + Math.floor(Math.random() * 999); } while (used.has(b.payNow));
+      b.payNow = base; // tanpa kode unik
       b.code = `SZX-${b.startDate.replace(/-/g, '')}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
       delete b.paymentProof;
       const row = [b.code, b.unitId, b.startDate, end(b.startDate, b.endDate), b.status, waNum(b.wa), b.payNow, b.createdAt, expiry(b), JSON.stringify(b)];

@@ -74,22 +74,50 @@ async function setup(env) {
   ready = true;
 }
 
+const sidik = async (salt, sandi) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + sandi)))].map(x => x.toString(16).padStart(2, '0')).join('');
+
 export default {
   async fetch(req, env) {
     const path = new URL(req.url).pathname;
     if (!path.startsWith('/api/')) return env.ASSETS.fetch(req);
     const auth = req.headers.get('Authorization');
     const isAdmin = !!env.ADMIN_TOKEN && auth === `Bearer ${env.ADMIN_TOKEN}`;
-    if (auth && !isAdmin) return json({ error: 'Kata sandi salah' }, 401);
+    // akun tim dibuat Owner; token = "nama:sandi"
+    let tim;
+    if (auth && !isAdmin && auth.includes(':')) {
+      const token = auth.slice(7), i = token.indexOf(':');
+      const u = ((await env.SEWAZX_KV.get('team', 'json')) || {})[token.slice(0, i).toLowerCase()];
+      if (u && u.hash === await sidik(u.salt, token.slice(i + 1))) tim = u.nama;
+    }
+    const masuk = isAdmin || !!tim;
+    if (auth && !masuk) return json({ error: 'Kata sandi salah' }, 401);
     const M = req.method;
     if (!env.DB) return json({ error: 'Database D1 belum terhubung (binding DB)' }, 500);
     await setup(env);
     let body = {};
-    if (M === 'POST' || M === 'PUT') {
+    if ((M === 'POST' || M === 'PUT') && path !== '/api/team') {
       try { body = await req.json(); } catch { return json({ error: 'Data tidak valid' }, 400); }
     }
 
     if (path === '/api/config') return json({ siteKey: env.TURNSTILE_SECRET ? env.TURNSTILE_SITEKEY || '' : '' });
+
+    if (path === '/api/team') {
+      if (!isAdmin) return json({ error: 'Hanya Owner' }, 403);
+      const team = (await env.SEWAZX_KV.get('team', 'json')) || {};
+      if (M === 'GET') return json({ team: Object.values(team).map(u => u.nama) });
+      let data; try { data = await req.json(); } catch { return json({ error: 'Data tidak valid' }, 400); }
+      const nama = String(data.nama || '').trim(), key = nama.toLowerCase();
+      if (!/^[A-Za-z0-9 _.-]{2,20}$/.test(nama)) return json({ error: 'Nama 2-20 huruf/angka' }, 400);
+      if (M === 'DELETE') delete team[key];
+      else if (M === 'PUT') {
+        const sandi = String(data.sandi || '');
+        if (!/^[!-~]{6,64}$/.test(sandi)) return json({ error: 'Sandi 6-64 karakter tanpa spasi' }, 400);
+        const salt = crypto.randomUUID();
+        team[key] = { nama, salt, hash: await sidik(salt, sandi) };
+      } else return json({ error: 'method' }, 405);
+      await env.SEWAZX_KV.put('team', JSON.stringify(team));
+      return json({ ok: true });
+    }
 
     if (path === '/api/booking' && M === 'POST') {
       if (env.TURNSTILE_SECRET) {
@@ -133,8 +161,15 @@ export default {
     }
 
     if (path.startsWith('/api/file/')) {
-      if (!isAdmin) return json({ error: 'Tidak diizinkan' }, 401);
+      if (!masuk) return json({ error: 'Tidak diizinkan' }, 401);
       const [, , , code, kind] = path.split('/');
+      if (!isAdmin) {
+        const b = await read(env, code);
+        const hariIni = new Date(Date.now() + 7 * HOUR).toISOString().slice(0, 10);
+        const serahTerima = b?.status === 'Lunas' && hariIni >= b.startDate && hariIni <= b.endDate;
+        if (!(kind === 'serah' || (kind === 'ktp' && M === 'GET' && serahTerima)))
+          return json({ error: kind === 'ktp' ? 'KTP hanya bisa dilihat saat masa serah terima' : 'Hanya Owner' }, 403);
+      }
       if (!CAP[kind]) return json({ error: 'Jenis berkas salah' }, 400);
       if (M === 'PUT') {
         const b = await read(env, code);
@@ -170,18 +205,33 @@ export default {
     if (path.startsWith('/api/state')) {
       if (M === 'GET') {
         const data = await env.SEWAZX_KV.get('state', 'json');
-        if (!isAdmin) {
+        if (!masuk) {
           const { updatedAt, fleet, siteSettings, promoTexts } = data || {};
           const busy = await rows(env, "SELECT unit AS u, start AS s, ee AS e, exp AS h, CASE WHEN status = 'Lunas' THEN 'sewa' WHEN exp > 0 THEN 'hold' ELSE 'verif' END AS k FROM bookings WHERE status <> 'Dibatalkan' AND (exp = 0 OR exp > ?)", Date.now());
           return json({ updatedAt, fleet, siteSettings, promoTexts, busy });
         }
         const bookings = (await rows(env, 'SELECT data, exp FROM bookings ORDER BY created DESC'))
           .map(view).map(b => ({ ...b, paymentProof: b.hasProof ? `file:${b.code}/proof` : '' }));
-        return json(data || bookings.length ? { ...data, bookings } : {});
+        return json({ ...(data || bookings.length ? { ...data, bookings } : {}), role: isAdmin ? 'owner' : 'tim' });
       }
       if (M === 'PUT') {
-        if (!isAdmin) return json({ error: 'Tidak diizinkan' }, 401);
-        const { bookings = [], deletedCodes = [], ...state } = body;
+        if (!masuk) return json({ error: 'Tidak diizinkan' }, 401);
+        const { bookings = [], deletedCodes = [], role, ...state } = body;
+        if (!isAdmin) {
+          // Tim hanya boleh: status unit, catatan servis, dan link video
+          const cur = (await env.SEWAZX_KV.get('state', 'json')) || {};
+          for (const u of cur.fleet || []) {
+            const x = (state.fleet || []).find(f => f.id === u.id);
+            if (!x) continue;
+            u.status = x.status === 'Servis' ? 'Servis' : 'Tersedia';
+            u.kembali = x.kembali; u.siap = x.siap;
+          }
+          if (Array.isArray(state.serviceLogs)) cur.serviceLogs = state.serviceLogs;
+          await env.SEWAZX_KV.put('state', JSON.stringify(cur));
+          for (const b of bookings) for (const k of ['videoSerah', 'videoKembali'])
+            if (typeof b[k] === 'string') await q(env, `UPDATE bookings SET data = json_set(data, '$.${k}', ?) WHERE code = ?`, clean(b[k]), b.code).run();
+          return json({ ok: true });
+        }
         await env.SEWAZX_KV.put('state', JSON.stringify(state));
         await upsert(env, bookings);
         if (deletedCodes.length) {

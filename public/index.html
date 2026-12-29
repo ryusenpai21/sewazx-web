@@ -250,7 +250,7 @@
         </div>
       </div>
     </section>
-<section id="info-sewa" class="max-w-7xl mx-auto px-4 py-12 text-sm"><h2 class="text-2xl font-bold mb-5">Syarat, Deposit & FAQ</h2><div class="grid md:grid-cols-3 gap-4"><div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-5"><h3 class="font-bold mb-2">Syarat Sewa</h3><ul class="list-disc pl-4 space-y-1"><li>e-KTP / FC KK diserahkan saat serah terima</li><li>Memiliki SIM C aktif</li><li>Minimal sewa 1 hari (24 jam)</li></ul></div><!-- GANTI: tulis nominal dan aturan deposit --><div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-5"><h3 class="font-bold mb-2">Deposit</h3><p>Nominal dan ketentuan deposit dikonfirmasi Admin via WhatsApp sebelum Anda transfer.</p></div><div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-5"><h3 class="font-bold mb-2">FAQ</h3><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Jam ambil dan kembali?</summary><p class="mt-1">Ambil di garasi mulai 17.00 WIB (bisa lebih awal jika unit sudah siap, konfirmasi via WhatsApp). Unit sudah sampai di garasi pukul 16.30 WIB saat pengembalian.</p></details><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Bisa diantar?</summary><p class="mt-1">Bisa, ongkir dibayar terpisah sesuai jarak.</p></details><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Cara bayar?</summary><p class="mt-1">Transfer Bank BCA (lalu unggah bukti transfer) atau COD (DP Rp 50.000, sisa saat ambil). Unggah bukti maksimal 1 jam setelah booking.</p></details><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Kapan invoice tersedia?</summary><p class="mt-1">Setelah Admin memverifikasi status Lunas. Cek dengan kode booking.</p></details></div></div></section>
+<section id="info-sewa" class="max-w-7xl mx-auto px-4 py-12 text-sm"><h2 class="text-2xl font-bold mb-5">Syarat, Deposit & FAQ</h2><div class="grid md:grid-cols-3 gap-4"><div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-5"><h3 class="font-bold mb-2">Syarat Sewa</h3><ul class="list-disc pl-4 space-y-1"><li>e-KTP / FC KK diserahkan saat serah terima</li><li>Memiliki SIM C aktif</li><li>Minimal sewa 1 hari (24 jam)</li><li>Jam operasional 07.00–22.00 WIB</li><li>Ambil unit 17.00–22.00, kembali paling lambat 16.30 (meski diambil terlambat)</li><li>Booking hari yang sama ditutup 21.00 (ambil di garasi) atau 20.00 (diantar)</li></ul></div><!-- GANTI: tulis nominal dan aturan deposit --><div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-5"><h3 class="font-bold mb-2">Deposit</h3><p>Nominal dan ketentuan deposit dikonfirmasi Admin via WhatsApp sebelum Anda transfer.</p></div><div class="rounded-2xl border border-slate-200 dark:border-slate-700 p-5"><h3 class="font-bold mb-2">FAQ</h3><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Jam ambil dan kembali?</summary><p class="mt-1">Ambil di garasi mulai 17.00 WIB (bisa lebih awal jika unit sudah siap, konfirmasi via WhatsApp). Unit sudah sampai di garasi pukul 16.30 WIB saat pengembalian.</p></details><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Bisa diantar?</summary><p class="mt-1">Bisa, ongkir dibayar terpisah sesuai jarak.</p></details><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Cara bayar?</summary><p class="mt-1">Transfer Bank BCA (lalu unggah bukti transfer) atau COD (DP Rp 50.000, sisa saat ambil). Unggah bukti maksimal 1 jam setelah booking.</p></details><details class="py-2 border-b border-slate-200 dark:border-slate-700"><summary class="font-semibold cursor-pointer">Kapan invoice tersedia?</summary><p class="mt-1">Setelah Admin memverifikasi status Lunas. Cek dengan kode booking.</p></details></div></div></section>
 
     <!-- FOOTER -->
     <footer class="mt-auto bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-10">
@@ -1318,7 +1318,7 @@
       };
       data.turnstile = window.turnstile && window.tsId !== undefined ? turnstile.getResponse(window.tsId) : '';
       const btn = e.submitter; if (btn) btn.disabled = true;
-      try { const out = await szxApi('booking', { method: 'POST', body: JSON.stringify(data) }); code = data.code = out.code; data.payNow = out.payNow; data.expiresAt = out.expiresAt; delete data.turnstile; activeInvoiceBookingCode = code; }
+      try { const out = await szxApi('booking', { method: 'POST', body: JSON.stringify(data) }); code = data.code = out.code; data.payNow = out.payNow; data.createdAt = out.createdAt || Date.now(); data.expiresAt = out.expiresAt; delete data.turnstile; activeInvoiceBookingCode = code; }
       catch (err) { showToast(err.message || 'Booking gagal, periksa internet lalu coba lagi.', 'error'); return; }
       finally { if (btn) btn.disabled = false; if (window.tsId !== undefined) turnstile.reset(window.tsId); }
       bookingsData.unshift(data);
@@ -1398,6 +1398,7 @@
             <span class="px-2.5 py-0.5 rounded-full font-bold ${badge}">${b.status}</span>
           </div>
           <p><strong>Penyewa:</strong> ${b.name} (${b.wa})</p>
+          <p><strong>Waktu Booking:</strong> ${waktuBooking(b)}</p>
           <p><strong>Unit:</strong> ${b.unitName}</p>
           <p><strong>Jadwal:</strong> ${b.startDate} s/d ${b.endDate} (${b.days} Hari)</p>
           <p><strong>Serah Terima:</strong> ${b.handover}${b.estDeliveryFee ? ` — Est. Ongkir Terpisah ${formatRp(b.estDeliveryFee)}` : ''}</p>
@@ -1816,7 +1817,7 @@
           : '';
         return `
           <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30">
-            <td class="p-4 font-mono text-xs font-bold whitespace-nowrap">${b.code}</td>
+            <td class="p-4 font-mono text-xs font-bold whitespace-nowrap">${b.code}<div class="font-sans font-normal text-[10px] text-slate-500">${waktuBooking(b)}</div></td>
             <td class="p-4">
               <button onclick="openCustomerDetail('${b.code}')" class="text-left group">
                 <div class="font-semibold text-brand-600 dark:text-brand-400 group-hover:underline flex items-center gap-1">
@@ -3342,7 +3343,12 @@ function liveStatus(unit) {
     if (now >= from && now < to) return x.k === 'hold' ? `Ditahan s.d. ${jam(x.h)}` : x.k === 'verif' ? 'Menunggu Verifikasi' : 'Sedang Disewa';
     if (x.k !== 'hold' && x.k !== 'verif' && now >= to && now < to + 18e5) prep = true;
   }
-  return prep ? 'Disiapkan' : 'Tersedia';
+  if (prep) return 'Disiapkan';
+  // sudah dipesan untuk sore ini, tetapi belum jam ambil
+  const hariIni = new Date(now + 7 * 36e5).toISOString().slice(0, 10);
+  const nanti = list.find(x => x.u === unit.id && x.s === hariIni && now < Date.parse(x.s + 'T17:00:00+07:00') && !(x.k === 'hold' && x.h < now));
+  if (nanti) return nanti.k === 'hold' ? 'Ditahan mulai 17.00' : nanti.k === 'verif' ? 'Dipesan, cek bayar' : 'Dipesan mulai 17.00';
+  return 'Tersedia';
 }
 setInterval(() => renderPublicFleet(), 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) window.pullCloudSnapshot?.(true); });
@@ -3775,6 +3781,35 @@ addEventListener('load', () => {
     if (judul && key) judul.textContent = teks[key];
   };
   if (judul) judul.textContent = teks.overview;
+});
+</script>
+<script>
+function waktuBooking(b) {
+  if (!b.createdAt) return b.txDate || '-';
+  return new Date(b.createdAt).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) + ' WIB';
+}
+addEventListener('load', () => {
+  const $ = id => document.getElementById(id);
+  const from = $('book-start-date'), to = $('book-end-date'), form = $('booking-form');
+  from.insertAdjacentHTML('afterend', '<p id="info-jam" class="mt-1 text-[11px] text-amber-600"></p>');
+  const aturTanggal = () => {
+    const wib = new Date(Date.now() + 7 * 36e5), jamNow = wib.getUTCHours();
+    const antar = form.querySelector('input[name="handoverMethod"]:checked')?.value === 'Kirim Unit';
+    const batas = antar ? 20 : 21, tutup = jamNow >= batas;
+    const hari = n => new Date(wib.getTime() + n * 864e5).toISOString().slice(0, 10);
+    from.min = hari(tutup ? 1 : 0);
+    if (from.value && from.value < from.min) {
+      from.value = from.min;
+      if (to.value <= from.value) to.value = new Date(Date.parse(from.value) + 864e5).toISOString().slice(0, 10);
+      to.min = from.value;
+      from.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    $('info-jam').textContent = (tutup ? `Booking untuk hari ini sudah ditutup (batas ${batas}.00 WIB). ` : '')
+      + (jamNow >= 22 || jamNow < 7 ? 'Di luar jam operasional, verifikasi dilakukan mulai 07.00 WIB.' : '');
+  };
+  form.addEventListener('change', e => { if (e.target !== from) aturTanggal(); });
+  const buka = window.openBookingModal;
+  window.openBookingModal = (...a) => { buka(...a); aturTanggal(); };
 });
 </script>
 </body>

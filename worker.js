@@ -108,6 +108,10 @@ export default {
         return json({ error: 'Data booking belum lengkap' }, 400);
       const today = new Date(Date.now() + 7 * HOUR).toISOString().slice(0, 10);
       const gap = (from, to) => (Date.parse(to) - Date.parse(from)) / 864e5;
+      // batas booking hari yang sama: 21.00 ambil di garasi, 20.00 diantar
+      const batasJam = b.handover === 'Kirim Unit' ? 20 : 21;
+      if (b.startDate === today && new Date(Date.now() + 7 * HOUR).getUTCHours() >= batasJam)
+        return json({ error: `Booking hari ini ditutup pukul ${batasJam}.00 WIB, pilih mulai besok` }, 400);
       if (b.startDate < today || gap(today, b.startDate) > MAXDAY) return json({ error: 'Tanggal sewa maksimal 30 hari dari hari ini' }, 400);
       if (gap(b.startDate, b.endDate) > MAXDAY) return json({ error: 'Lama sewa maksimal 30 hari' }, 400);
       if (waNum(b.wa).length < 10) return json({ error: 'Nomor WhatsApp tidak valid' }, 400);
@@ -125,7 +129,7 @@ export default {
         const sameWa = (await rows(env, `SELECT code FROM bookings WHERE ${active} AND status = 'Menunggu' AND wa = ?`, Date.now(), row[5])).length;
         return sameWa ? json({ error: 'Nomor ini masih punya booking Menunggu' }, 429) : json({ error: 'Unit sudah dipesan di tanggal tersebut' }, 409);
       }
-      return json({ code: b.code, payNow: b.payNow, expiresAt: expiry(b) });
+      return json({ code: b.code, payNow: b.payNow, expiresAt: expiry(b), createdAt: b.createdAt });
     }
 
     if (path.startsWith('/api/file/')) {

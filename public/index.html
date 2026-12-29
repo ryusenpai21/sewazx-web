@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="https://i.pinimg.com/736x/00/a7/d3/00a7d306c0167504f6f1f3f59c62201c.jpg"> 
   <title>Sewa ZX Semarang — Rental Motor Sport & Big Scooter</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1165,7 +1166,7 @@
           <div class="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden flex flex-col shadow-sm hover:shadow-md transition-all">
             <div class="relative aspect-[16/10] bg-slate-100 dark:bg-slate-900 overflow-hidden">
               ${imgContent}
-              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-semibold shadow-sm ${st === 'Tersedia' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/20 dark:text-emerald-300 dark:border-emerald-500/30' : 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/20 dark:text-amber-300 dark:border-amber-500/30'}">
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[11px] font-semibold shadow-sm ${warnaStatus(st)}">
                 ${st}
               </span>
             </div>
@@ -2593,9 +2594,9 @@
 
     sumEl.innerHTML = `
       <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"><span class="text-slate-400 block">Total Armada</span><strong class="text-sm">${fleetData.length} Unit</strong></div>
-      <div class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20"><span class="text-emerald-700 dark:text-emerald-300 block">Tidak Jalan</span><strong class="text-sm text-emerald-700 dark:text-emerald-300">${emptyDays} Hari</strong></div>
-      <div class="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/20"><span class="text-amber-700 dark:text-amber-300 block">Sebagian</span><strong class="text-sm text-amber-700 dark:text-amber-300">${partialDays} Hari</strong></div>
-      <div class="p-2.5 rounded-xl bg-red-50 dark:bg-red-500/10 border border-red-200 dark:border-red-500/20"><span class="text-red-700 dark:text-red-300 block">Jalan Semua</span><strong class="text-sm text-red-700 dark:text-red-300">${fullDays} Hari</strong></div>`;
+      <div class="p-2.5 rounded-xl border bg-slate-100 border-slate-300 text-slate-600 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-200"><span class="block">Tidak Jalan</span><strong class="text-sm">${emptyDays} Hari</strong></div>
+      <div class="p-2.5 rounded-xl border bg-emerald-100 border-emerald-300 text-emerald-800 dark:bg-emerald-500/25 dark:border-emerald-500/40 dark:text-emerald-200"><span class="block">Sebagian</span><strong class="text-sm">${partialDays} Hari</strong></div>
+      <div class="p-2.5 rounded-xl border bg-emerald-700 border-emerald-800 text-white"><span class="block">Jalan Semua</span><strong class="text-sm">${fullDays} Hari</strong></div>`;
 
     // Render Calendar Grid
     const calEl = $('sched-calendar');
@@ -2606,11 +2607,11 @@
       const blanks = Array.from({ length: startPad }, () => `<div class="p-2 rounded-lg bg-transparent"></div>`).join('');
       const cells = rows.map(r => {
         const cellCls = r.state === 'Jalan semua'
-          ? 'bg-red-100/90 border-red-300 text-red-800 dark:bg-red-500/25 dark:border-red-500/40 dark:text-red-200'
+          ? 'bg-emerald-700 border-emerald-800 text-white'
           : r.state === 'Sebagian'
-          ? 'bg-amber-100/90 border-amber-300 text-amber-800 dark:bg-amber-500/25 dark:border-amber-500/40 dark:text-amber-200'
-          : 'bg-emerald-100/90 border-emerald-300 text-emerald-800 dark:bg-emerald-500/25 dark:border-emerald-500/40 dark:text-emerald-200';
-        const todayRing = r.isToday ? 'ring-2 ring-brand-600' : '';
+          ? 'bg-emerald-100 border-emerald-300 text-emerald-800 dark:bg-emerald-500/25 dark:border-emerald-500/40 dark:text-emerald-200'
+          : 'bg-slate-100 border-slate-300 text-slate-600 dark:bg-slate-700 dark:border-slate-600 dark:text-slate-200';
+        const todayRing = r.isToday ? 'ring-2 ring-slate-900 dark:ring-white' : '';
         return `
           <div class="p-1.5 sm:p-2 rounded-lg border text-center ${cellCls} ${todayRing}" title="${r.dateStr}: ${r.state} (${r.booked.length}/${fleetData.length})">
             <div class="text-xs font-bold leading-none">${r.day}</div>
@@ -2622,12 +2623,12 @@
 
     tbody.innerHTML = rows.map(r => {
       const badge = r.state === 'Jalan semua'
-        ? 'bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-300'
+        ? 'bg-emerald-700 text-white'
         : r.state === 'Sebagian'
-        ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'
-        : 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300';
+        ? 'bg-emerald-100 text-emerald-800'
+        : 'bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200';
       const bookedTxt = r.booked.length
-        ? r.booked.map(x => `<span class="inline-block mr-1 mb-1 px-1.5 py-0.5 rounded bg-brand-50 dark:bg-brand-500/20 text-brand-700 dark:text-brand-300 text-[10px] font-semibold ${x.b ? 'cursor-pointer underline' : ''}" ${x.b ? `onclick="waPenyewa('${x.b.code}')"` : ''}>${esc(x.label)} (${esc(x.renter)})</span>`).join('')
+        ? r.booked.map(x => `<span class="inline-block mr-1 mb-1 px-1.5 py-0.5 rounded block bg-emerald-100 text-emerald-800 text-[10px] font-semibold ${x.b ? 'cursor-pointer' : ''}" ${x.b ? `onclick="waPenyewa('${x.b.code}')"` : ''}>JALAN: ${esc(x.label)} (${esc(x.renter)})</span>`).join('')
         : '<span class="text-slate-400 italic">Tidak ada unit jalan</span>';
       const freeTxt = r.free.length
         ? r.free.map(u => `<span class="inline-block mr-1 mb-1 px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[10px]">${esc(u.name)}</span>`).join('')
@@ -2636,7 +2637,7 @@
         <tr class="${r.isToday ? 'bg-brand-50/40 dark:bg-brand-500/10' : 'hover:bg-slate-50 dark:hover:bg-slate-700/30'}">
           <td class="p-2.5 font-mono font-semibold whitespace-nowrap">${r.dateStr}${r.isToday ? ' <span class="text-[9px] px-1 rounded bg-brand-600 text-white">HARI INI</span>' : ''}</td>
           <td class="p-2.5 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${r.state} (${r.booked.length}/${fleetData.length})</span></td>
-          <td class="p-2.5">${bookedTxt}${r.notes.map(n => `<span onclick="waPenyewa('${n.b.code}')" class="block mt-1 px-1.5 py-0.5 rounded text-[10px] cursor-pointer ${n.b.status === 'Menunggu' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600'}">${esc(n.text)}</span>`).join('')}</td>
+          <td class="p-2.5">${bookedTxt}${[...r.notes].sort((p, q) => (p.b.status === 'Menunggu') - (q.b.status === 'Menunggu')).map(n => `<span onclick="waPenyewa('${n.b.code}')" class="block mt-1 px-1.5 py-0.5 rounded text-[10px] cursor-pointer ${n.b.status === 'Menunggu' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-blue-800'}">${n.b.status === 'Menunggu' ? 'MENUNGGU: ' : 'KEMBALI: '}${esc(n.text)}</span>`).join('')}</td>
           <td class="p-2.5">${freeTxt}</td>
         </tr>`;
     }).join('');
@@ -2673,24 +2674,25 @@
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7.6);
+    const WARNA = { jalan: [[209, 250, 229], [6, 95, 70]], kembali: [[219, 234, 254], [30, 64, 175]], tunggu: [[254, 243, 199], [146, 64, 14]] };
+    const kotak = (jenis, teks, x, yy, w) => { doc.setFillColor(...WARNA[jenis][0]); doc.rect(x, yy - 3.1, w, 4.2, 'F'); doc.setTextColor(...WARNA[jenis][1]); doc.text(teks, x + 1.5, yy); };
+    const legenda = () => { kotak('jalan', 'JALAN (dihitung)', 68, y, 34); kotak('kembali', 'KEMBALI 16.30', 105, y, 30); kotak('tunggu', 'MENUNGGU', 138, y, 24); y += 6; };
+    legenda();
     rows.forEach(r => {
-      const bStr = [...r.booked.map(x => `${x.label} (${x.renter})`), ...r.notes.map(n => `[${n.text}]`)].join(', ') || '-';
-      const fStr = r.free.length ? r.free.map(u => u.name).join(', ') : 'Jalan semua';
-      const bLines = doc.splitTextToSize(bStr, 108);
-      const fLines = doc.splitTextToSize(fStr, 100);
-      const rowH = Math.max(bLines.length, fLines.length) * 3.8 + 2.2;
-      if (y + rowH > 198) {
-        doc.addPage();
-        y = 16;
-      }
+      const isi = [...r.booked.map(x => ['jalan', `JALAN: ${x.label} (${x.renter})`]),
+        ...r.notes.filter(n => n.b.status !== 'Menunggu').map(n => ['kembali', `KEMBALI 16.30: ${n.text.replace(' - kembali 16.30', '')}`]),
+        ...r.notes.filter(n => n.b.status === 'Menunggu').map(n => ['tunggu', `MENUNGGU: ${n.text.replace(' - menunggu', '')}`])];
+      const fLines = doc.splitTextToSize(r.free.length ? r.free.map(u => u.name).join(', ') : 'Jalan semua', 100);
+      const tinggi = Math.max(isi.length * 4.8, fLines.length * 3.5, 4.8) + 3;
+      if (y + tinggi > 198) { doc.addPage(); y = 16; legenda(); }
       doc.setTextColor(15, 23, 42);
       doc.text(r.dateStr, 16, y);
-      doc.text(`${r.state} (${r.booked.length}/${fleetData.length})`, 40, y);
-      doc.text(bLines, 68, y);
+      doc.text(`${r.booked.length}/${fleetData.length}`, 40, y);
       doc.text(fLines, 180, y);
-      y += rowH;
+      isi.length ? isi.forEach(([j, t], n) => kotak(j, doc.splitTextToSize(t, 104)[0], 68, y + n * 4.8, 108)) : doc.text('-', 68, y);
+      y += tinggi;
+      doc.setDrawColor(226, 232, 240); doc.line(14, y - 3.8, 283, y - 3.8);
     });
-
     doc.save(`Jadwal-Unit-SewaZX-${k}.pdf`);
     showToast(`PDF Jadwal Unit ${monthName(k)} berhasil diunduh!`);
   };
@@ -2740,9 +2742,9 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h3 class="font-bold text-sm text-slate-900 dark:text-white">Kalender Jadwal Unit</h3>
               <div class="flex flex-wrap items-center gap-3 text-[11px] font-medium text-slate-600 dark:text-slate-300">
-                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400 dark:bg-emerald-500/30"></span>Tidak jalan (0/N)</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-100 border border-amber-400 dark:bg-amber-500/30"></span>Sebagian</span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-red-100 border border-red-400 dark:bg-red-500/30"></span>Jalan semua (N/N)</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-100 border border-slate-400"></span>Tidak jalan (0/N)</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-100 border border-emerald-400"></span>Sebagian</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-700 border border-emerald-800"></span>Jalan semua (N/N)</span>
                 <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded ring-2 ring-brand-600 bg-white dark:bg-slate-800"></span>Hari Ini</span>
               </div>
             </div>
@@ -3615,7 +3617,7 @@ addEventListener('load', () => {
   const draw = () => {
     $('admin-tab-unit').innerHTML = '<p>Status berjalan otomatis. Pakai tombol ini kalau unit kembali atau siap lebih awal.</p>' + fleetData.map((u, i) => {
       const st = liveStatus(u);
-      return `<div class="flex flex-wrap items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-700"><span class="flex-1"><strong>${u.name}</strong><br>${st}</span>
+      return `<div class="flex flex-wrap items-center gap-2 p-3 rounded-xl border border-slate-200 dark:border-slate-700"><span class="flex-1"><strong>${u.name}</strong><br><span class="inline-block mt-1 px-2 py-0.5 rounded border ${warnaStatus(st)}">${st}</span></span>
         ${st === 'Sedang Disewa' ? `<button data-i="${i}" data-f="kembali" class="px-3 py-2 rounded-lg bg-amber-500 text-white font-semibold">Sudah Kembali</button>` : ''}
         ${st === 'Disiapkan' ? `<button data-i="${i}" data-f="siap" class="px-3 py-2 rounded-lg bg-emerald-600 text-white font-semibold">Siap Sekarang</button>` : ''}</div>`;
     }).join('');
@@ -3810,6 +3812,135 @@ addEventListener('load', () => {
   form.addEventListener('change', e => { if (e.target !== from) aturTanggal(); });
   const buka = window.openBookingModal;
   window.openBookingModal = (...a) => { buka(...a); aturTanggal(); };
+});
+</script>
+<style>
+body.tim #tab-btn-akun, body.tim #tab-btn-overview, body.tim #tab-btn-fleet, body.tim #ktp-on-wrap, body.tim #kartu-proof,
+body.tim [onclick^="setBookingStatus"], body.tim [onclick^="deleteBooking"], body.tim [onclick^="exportRekapPDF"], body.tim [onclick^="exportAccountingCSV"] { display: none !important; }
+#admin-tab-berkas .kartu { border: 1px solid rgba(148,163,184,.35); border-radius: 16px; padding: 14px; background: rgba(148,163,184,.07); display: flex; flex-direction: column; gap: 10px; }
+#admin-tab-berkas input[type=file] { width: 100%; font-size: 12px; }
+#admin-tab-berkas input[type=file]::file-selector-button { border: 0; border-radius: 10px; padding: 8px 14px; margin-right: 10px; background: #2563eb; color: #fff; font-weight: 600; }
+#admin-tab-berkas [data-see] { text-decoration: none; border: 1px solid #2563eb; color: #2563eb; border-radius: 10px; padding: 7px 14px; font-weight: 600; }
+</style>
+<script>
+addEventListener('load', () => {
+  const $ = id => document.getElementById(id);
+  const peran = () => getCloudConfig().role || 'owner';
+  const pane = $('admin-tab-berkas');
+  // rapikan panel KTP & Berkas menjadi kartu
+  const kartu = (judul, isi, id) => { const d = document.createElement('div'); d.className = 'kartu'; if (id) d.id = id; if (judul) d.innerHTML = `<p class="font-bold text-sm">${judul}</p>`; isi.filter(Boolean).forEach(x => d.appendChild(x)); return d; };
+  const sel = $('bf'), label = $('ktp-on')?.closest('label');
+  if (pane && sel && label) {
+    label.id = 'ktp-on-wrap';
+    const berkas = [['proof', '🧾 Bukti bayar'], ['ktp', '🪪 KTP'], ['serah', '🤝 Serah terima + surat perjanjian']].map(([k, j]) => {
+      const baris = pane.querySelector(`[data-up="${k}"]`).parentElement;
+      baris.querySelector('span')?.remove();
+      return kartu(j, [baris], 'kartu-' + k);
+    });
+    const video = kartu('🎥 Video kondisi unit (Google Drive)', ['videoSerah', 'videoKembali'].flatMap(k => [$(k)?.closest('label'), $('buka-' + k)]).concat($('video-save')?.parentElement));
+    pane.replaceChildren(kartu('', [label], 'ktp-on-wrap'), kartu('👤 Pilih penyewa', [sel]), ...berkas, video);
+  }
+  // pilihan Login Owner / Login Tim
+  const pass = $('login-pass'), form = pass.form;
+  let pilih = 'owner';
+  form.insertAdjacentHTML('afterbegin', '<div class="grid grid-cols-2 gap-2 mb-3">' + [['owner', 'Login Owner'], ['tim', 'Login Tim']].map(([k, t]) => `<button type="button" data-role="${k}" class="py-2 rounded-xl border border-slate-300 text-sm font-semibold">${t}</button>`).join('') + '</div>');
+  const tandai = () => form.querySelectorAll('[data-role]').forEach(b => { b.classList.toggle('bg-brand-600', b.dataset.role === pilih); b.classList.toggle('text-white', b.dataset.role === pilih); });
+  form.querySelectorAll('[data-role]').forEach(b => b.onclick = () => { pilih = b.dataset.role; tandai(); });
+  tandai();
+  const terapkan = () => { document.body.classList.toggle('tim', peran() === 'tim'); if (peran() === 'tim' && !$('admin-tab-overview').classList.contains('hidden')) window.switchAdminTab('bookings'); };
+  const tampil = window.showAdminView;
+  window.showAdminView = (...a) => { tampil(...a); terapkan(); };
+  const masuk = window.handleAdminLogin;
+  window.handleAdminLogin = async e => {
+    e.preventDefault();
+    try {
+      const d = await szxApi('state', { headers: { Authorization: 'Bearer ' + pass.value.trim() } });
+      if (d.role && d.role !== pilih) return showToast(d.role === 'tim' ? 'Ini sandi Tim, pilih Login Tim' : 'Ini sandi Owner, pilih Login Owner', 'error');
+      saveCloudConfig({ ...getCloudConfig(), role: d.role || 'owner' });
+      await masuk(e); pass.value = ''; terapkan();
+    } catch (err) { showToast(err.message, 'error'); }
+  };
+  form.onsubmit = window.handleAdminLogin;
+  form.removeAttribute('onsubmit'); form.onsubmit = window.handleAdminLogin;
+  for (const fn of ['setBookingStatus', 'deleteBooking']) {
+    const asli = window[fn];
+    window[fn] = (...a) => peran() === 'tim' ? showToast('Hanya Owner', 'error') : asli(...a);
+  }
+  terapkan();
+});
+</script>
+<script>
+// satu arti warna: hijau jalan, biru kembali/disiapkan, kuning menunggu, abu/putih tersedia, merah ditahan admin
+function warnaStatus(st) {
+  if (st === 'Tersedia') return 'bg-white text-slate-700 border-slate-300';
+  if (st === 'Sedang Disewa') return 'bg-emerald-100 text-emerald-800 border-emerald-300';
+  if (st === 'Disiapkan') return 'bg-blue-100 text-blue-800 border-blue-300';
+  if (st === 'Servis') return 'bg-red-100 text-red-700 border-red-300';
+  return 'bg-amber-100 text-amber-800 border-amber-300';
+}
+addEventListener('load', () => {
+  const $ = id => document.getElementById(id);
+  const menu = $('tab-btn-schedule'), pane = $('admin-tab-schedule');
+  const inp = 'w-full px-3 py-2 rounded-lg border border-slate-300 dark:border-slate-600 bg-transparent';
+  menu.parentElement.insertAdjacentHTML('beforeend', `<button onclick="switchAdminTab('akun')" id="tab-btn-akun" class="${menu.className}">👥 Akun Tim</button>`);
+  pane.parentElement.insertAdjacentHTML('beforeend', `<div id="admin-tab-akun" class="hidden space-y-3 text-xs">
+    <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-700 space-y-2"><p class="font-bold text-sm">Tambah / ganti sandi akun tim</p>
+    <input id="tim-nama" placeholder="Nama login (contoh: Dika)" maxlength="20" class="${inp}"><input id="tim-sandi" type="password" placeholder="Kata sandi (minimal 6 karakter)" class="${inp}">
+    <button type="button" id="tim-simpan" class="px-4 py-2 rounded-lg bg-brand-600 text-white font-semibold">Simpan Akun</button></div><div id="tim-daftar" class="space-y-2"></div></div>`);
+  const api = (opt = {}) => szxApi('team', { ...opt, headers: { Authorization: 'Bearer ' + getCloudConfig().apiKey } });
+  const daftar = async () => {
+    try {
+      const { team } = await api();
+      $('tim-daftar').replaceChildren(...team.map(nama => {
+        const d = document.createElement('div'); d.className = 'flex items-center p-3 rounded-xl border border-slate-200 dark:border-slate-700';
+        const t = document.createElement('strong'); t.className = 'flex-1'; t.textContent = nama;
+        const h = document.createElement('button'); h.className = 'text-red-600 font-semibold'; h.textContent = 'Hapus';
+        h.onclick = async () => { if (!confirm(`Hapus akun ${nama}?`)) return; try { await api({ method: 'DELETE', body: JSON.stringify({ nama }) }); daftar(); } catch (e) { showToast(e.message, 'error'); } };
+        d.append(t, h); return d;
+      }));
+      if (!team.length) $('tim-daftar').textContent = 'Belum ada akun tim.';
+    } catch (e) { showToast(e.message, 'error'); }
+  };
+  $('tim-simpan').onclick = async () => {
+    try { await api({ method: 'PUT', body: JSON.stringify({ nama: $('tim-nama').value.trim(), sandi: $('tim-sandi').value }) }); $('tim-nama').value = $('tim-sandi').value = ''; showToast('Akun tim tersimpan'); daftar(); }
+    catch (e) { showToast(e.message, 'error'); }
+  };
+  const asli = window.switchAdminTab;
+  window.switchAdminTab = tab => {
+    $('admin-tab-akun').classList.add('hidden'); $('tab-btn-akun').classList.remove('bg-brand-600', 'text-white');
+    if (tab !== 'akun') return asli(tab);
+    asli('schedule'); pane.classList.add('hidden'); menu.classList.remove('bg-brand-600', 'text-white');
+    $('admin-tab-akun').classList.remove('hidden'); $('tab-btn-akun').classList.add('bg-brand-600', 'text-white');
+    $('admin-page-title').textContent = 'Akun Tim';
+    const sub = [...document.querySelectorAll('#admin-view p')].find(p => p.textContent.startsWith('Kalender unit jalan'));
+    if (sub) sub.textContent = 'Owner menambah, mengganti sandi, dan menghapus akun tim.';
+    daftar();
+  };
+  // Login Tim memakai nama + sandi
+  const user = $('login-user'), pass = $('login-pass'), form = pass.form;
+  const timDipilih = () => form.querySelector('[data-role="tim"]').classList.contains('bg-brand-600');
+  user.placeholder = 'Nama login tim'; user.value = '';
+  form.addEventListener('click', () => user.parentElement.classList.toggle('hidden', !timDipilih()));
+  const lanjut = window.handleAdminLogin;
+  window.handleAdminLogin = async e => {
+    e.preventDefault();
+    if (!timDipilih()) return lanjut(e);
+    if (!user.value.trim()) return showToast('Isi nama login tim', 'error');
+    const sandi = pass.value;
+    pass.value = `${user.value.trim()}:${sandi}`;
+    await lanjut(e);
+    if (pass.value) pass.value = sandi;
+  };
+  form.onsubmit = window.handleAdminLogin;
+  const sapa = () => {
+    const c = getCloudConfig(), judul = $('admin-page-title');
+    $('nama-login')?.remove();
+    if (judul) judul.insertAdjacentHTML('beforebegin', `<p id="nama-login" class="text-[11px] font-semibold text-slate-500"></p>`);
+    if ($('nama-login')) $('nama-login').textContent = c.role === 'tim' ? 'Masuk sebagai Tim: ' + String(c.apiKey).split(':')[0] : 'Masuk sebagai Owner';
+  };
+  const tampil = window.showAdminView;
+  window.showAdminView = (...a) => { tampil(...a); sapa(); };
+  sapa();
 });
 </script>
 </body>
